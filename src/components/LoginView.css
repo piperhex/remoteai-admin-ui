@@ -1,0 +1,26 @@
+.login-mode-switch {
+  margin-bottom: 24px;
+}
+
+.login-verification-row {
+  display: flex;
+  gap: 8px;
+}
+
+.login-verification-row > .ant-input {
+  min-width: 0;
+}
+
+.login-verification-row > .ant-btn {
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .login-auth-screen {
+    padding: 16px;
+  }
+
+  .login-verification-row {
+    flex-direction: column;
+  }
+}

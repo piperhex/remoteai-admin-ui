@@ -1,90 +1,28 @@
-import { useEffect, useMemo, useState } from "react";
-import { App as AntApp, Button, Card, Form, Input, Space } from "antd";
+import { Button, Card, Form, Input, Segmented } from "antd";
 import { Languages } from "lucide-react";
 import { LanguageSelect } from "@remoteai/shared/localization/LanguageSelect";
 import { LANGUAGE_OPTIONS } from "../i18n";
 import { useI18n } from "../i18n-context";
+import { useLoginForm, type AuthMode } from "../hooks/useLoginForm";
 import type { AuthTokens } from "../types";
+import "./LoginView.css";
 
 interface LoginViewProps {
   onAuth: (tokens: AuthTokens) => void;
 }
 
+const LOGIN_PASSWORD_MIN_LENGTH = 6;
+const REGISTER_PASSWORD_MIN_LENGTH = 8;
+const VERIFICATION_CODE_LENGTH = 6;
+
 export function LoginView({ onAuth }: LoginViewProps) {
-  const { message } = AntApp.useApp();
   const { language, setLanguage, t } = useI18n();
-  const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false);
-  const [sendingCode, setSendingCode] = useState(false);
-  const [codeCooldown, setCodeCooldown] = useState(0);
-  const inviteToken = useMemo(() => new URLSearchParams(window.location.search).get("inviteToken") ?? "", []);
-
-  useEffect(() => {
-    if (inviteToken) form.setFieldValue("inviteToken", inviteToken);
-  }, [form, inviteToken]);
-
-  useEffect(() => {
-    if (codeCooldown <= 0) return;
-    const timer = window.setTimeout(() => setCodeCooldown((value) => value - 1), 1000);
-    return () => window.clearTimeout(timer);
-  }, [codeCooldown]);
-
-  async function submit(path: "/auth/login" | "/auth/register", values: {
-    email: string;
-    password: string;
-    verificationCode?: string;
-    inviteToken?: string;
-  }) {
-    setLoading(true);
-    try {
-      const body = path === "/auth/register"
-        ? values
-        : { email: values.email, password: values.password };
-      const response = await fetch(path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = await response.json().catch(() => ({}));
-      const retrySeconds = Number(response.headers.get("Retry-After"));
-      if (path === "/auth/login" && response.status === 429 && retrySeconds > 0) {
-        throw new Error(t("login.locked", { minutes: Math.ceil(retrySeconds / 60) }));
-      }
-      if (!response.ok) throw new Error(data.message || response.statusText);
-      onAuth(data as AuthTokens);
-    } catch (error) {
-      message.error({
-        content: <span style={{ display: "inline-block", maxWidth: 400, whiteSpace: "normal" }}>
-          {(error as Error).message}
-        </span>,
-      });
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function sendRegistrationCode() {
-    const { email } = await form.validateFields(["email"]);
-    setSendingCode(true);
-    try {
-      const response = await fetch("/auth/register/code", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || response.statusText);
-      setCodeCooldown(60);
-      message.success(t("login.codeSent"));
-    } catch (error) {
-      message.error((error as Error).message);
-    } finally {
-      setSendingCode(false);
-    }
-  }
+  const { form, mode, changeMode, inviteToken, loading, sendingCode, codeCooldown, submit, sendRegistrationCode }
+    = useLoginForm(onAuth);
+  const registering = mode === "register";
 
   return (
-    <div className="login-screen">
+    <div className="login-screen login-auth-screen">
       <Card className="login-card">
         <div className="login-brand">
           <div className="login-brand-row">
@@ -104,60 +42,64 @@ export function LoginView({ onAuth }: LoginViewProps) {
             </div>
           </div>
         </div>
-        <Form
-          form={form}
-          layout="vertical"
-          initialValues={{ inviteToken }}
-          onFinish={(values) => submit("/auth/login", values)}
-        >
+        <Segmented<AuthMode>
+          className="login-mode-switch"
+          aria-label={t("login.subtitle")}
+          block
+          value={mode}
+          onChange={changeMode}
+          disabled={loading || sendingCode}
+          options={[
+            { label: t("login.submit"), value: "login" },
+            { label: t("login.registerTab"), value: "register" },
+          ]}
+        />
+        <Form form={form} layout="vertical" initialValues={{ inviteToken }} onFinish={submit} disabled={loading}>
           <Form.Item name="email" label={t("common.email")} rules={[{ required: true, type: "email" }]}>
             <Input autoComplete="email" />
           </Form.Item>
-          <Form.Item name="password" label={t("common.password")} rules={[{ required: true, min: 6 }]}>
-            <Input.Password autoComplete="current-password" />
-          </Form.Item>
           <Form.Item
-            name="verificationCode"
-            label={t("login.verificationCode")}
-            rules={[{ pattern: /^\d{6}$/, message: t("login.codeRequired") }]}
+            name="password"
+            label={t("common.password")}
+            rules={[
+              { required: true },
+              {
+                min: registering ? REGISTER_PASSWORD_MIN_LENGTH : LOGIN_PASSWORD_MIN_LENGTH,
+                message: registering ? t("login.registerPasswordLength") : undefined,
+              },
+            ]}
           >
-            <Space.Compact block>
-              <Input maxLength={6} inputMode="numeric" autoComplete="one-time-code"
-                onChange={(event) => form.setFieldValue(
-                  "verificationCode",
-                  event.target.value.replace(/\D/g, "").slice(0, 6),
-                )} />
-              <Button onClick={() => void sendRegistrationCode()}
-                loading={sendingCode} disabled={loading || codeCooldown > 0}>
-                {codeCooldown > 0
-                  ? t("login.resendCountdown", { seconds: codeCooldown })
-                  : t("login.sendCode")}
-              </Button>
-            </Space.Compact>
+            <Input.Password autoComplete={registering ? "new-password" : "current-password"} />
           </Form.Item>
-          <Form.Item name="inviteToken" label={t("login.inviteToken")}>
-            <Input />
-          </Form.Item>
-          <Space style={{ width: "100%", justifyContent: "space-between" }}>
-            <Button
-              onClick={async () => {
-                const values = await form.validateFields(["email", "password", "verificationCode", "inviteToken"]);
-                if (!/^\d{6}$/.test(values.verificationCode ?? "")) {
-                  message.error(t("login.codeRequired"));
-                  return;
-                }
-                if (values.password.length < 8) {
-                  message.error(t("login.registerPasswordLength"));
-                  return;
-                }
-                await submit("/auth/register", values);
-              }}
-              disabled={loading}
-            >
-              {t("login.register")}
-            </Button>
-            <Button type="primary" htmlType="submit" loading={loading}>{t("login.submit")}</Button>
-          </Space>
+          {registering && <>
+            <Form.Item label={t("login.verificationCode")} htmlFor="verificationCode" required>
+              <div className="login-verification-row">
+                <Form.Item
+                  name="verificationCode"
+                  noStyle
+                  normalize={(value: string) => value.replace(/\D/g, "").slice(0, VERIFICATION_CODE_LENGTH)}
+                  rules={[{ required: true, pattern: /^\d{6}$/, message: t("login.codeRequired") }]}
+                >
+                  <Input maxLength={VERIFICATION_CODE_LENGTH} inputMode="numeric" autoComplete="one-time-code" />
+                </Form.Item>
+                <Button
+                  onClick={() => void sendRegistrationCode()}
+                  loading={sendingCode}
+                  disabled={loading || codeCooldown > 0}
+                >
+                  {codeCooldown > 0
+                    ? t("login.resendCountdown", { seconds: codeCooldown })
+                    : t("login.sendCode")}
+                </Button>
+              </div>
+            </Form.Item>
+            <Form.Item name="inviteToken" label={t("login.inviteToken")}>
+              <Input autoComplete="off" />
+            </Form.Item>
+          </>}
+          <Button type="primary" htmlType="submit" block loading={loading} disabled={sendingCode}>
+            {registering ? t("login.register") : t("login.submit")}
+          </Button>
         </Form>
       </Card>
     </div>

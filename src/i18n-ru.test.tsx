@@ -11,6 +11,7 @@ const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((mat
 
 const selfServiceSources = [
   "./components/LoginView.tsx",
+  "./hooks/useLoginForm.tsx",
   "./pages/PasswordResetPage.tsx",
   "./pages/MyAccountsPage.tsx",
   "./components/accounts/OwnAccountEditModal.tsx",
