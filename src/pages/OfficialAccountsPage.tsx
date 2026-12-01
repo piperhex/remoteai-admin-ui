@@ -5,8 +5,11 @@ import { Edit3, Files, Link2, LogIn, Plus, RefreshCw, Search, Trash2 } from "luc
 import { useI18n } from "../i18n-context";
 import type { PageResult, SystemAccount, SystemAccountFilters } from "../types";
 import { formatDate } from "../utils/format";
+import { AntigravityOAuthSettings } from "./AntigravityOAuthSettings";
+import type { OfficialModelsProps } from "../hooks/useOfficialModels";
 
 interface OfficialAccountsPageProps {
+  api: OfficialModelsProps["api"];
   accounts: PageResult<SystemAccount>;
   loading: boolean;
   filters: SystemAccountFilters;
@@ -25,6 +28,7 @@ interface OfficialAccountsPageProps {
 }
 
 export function OfficialAccountsPage({
+  api,
   accounts,
   loading,
   filters,
@@ -152,6 +156,7 @@ export function OfficialAccountsPage({
           <Button icon={<RefreshCw size={15} />} onClick={() => onLoadAccounts()}>{t("common.refresh")}</Button>
           {canManage && (
             <>
+              <AntigravityOAuthSettings api={api} />
               <Button
                 icon={<Link2 size={15} />}
                 disabled={!selectedAccounts.length}

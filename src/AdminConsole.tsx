@@ -1189,6 +1189,7 @@ export function AdminConsole({ dark, onThemeChange }: AdminConsoleProps) {
     if (activeKey === "officialAccounts") {
       return (
         <OfficialAccountsPage
+          api={api}
           accounts={systemAccounts}
           loading={systemAccountsLoading}
           canManage={canManageOfficialAccounts}
