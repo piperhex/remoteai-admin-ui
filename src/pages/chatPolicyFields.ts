@@ -4,3 +4,4 @@ type Copy = readonly [string, string];
 export interface PolicyField { key: keyof typeof CHAT_POLICY_FIELDS; label: Copy; hint: Copy; unit: Copy }
 export interface PolicySection { key: string; title: Copy; hint: Copy; fields: readonly PolicyField[] }
 export const POLICY_SECTIONS: readonly PolicySection[] = POLICY_SECTIONSResource;
+export const CONNECTION_LIMITS = ['chatSessionLimit', 'portMappingConnectionLimit', 'portMappingStreamLimit'] as const;

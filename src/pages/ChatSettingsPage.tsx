@@ -5,6 +5,7 @@ import type { ChatPolicy } from '@remoteai/shared/remote-chat/policy';
 import { parseChatPolicy } from '@remoteai/shared/chat/chatPolicy';
 import { useI18n } from '../i18n-context';
 import { ChatSettingsFields } from './ChatSettingsFields';
+import { CONNECTION_LIMITS } from './chatPolicyFields';
 import { TurnQuotaSettings } from './TurnQuotaSettings';
 import './ChatSettingsPage.css';
 
@@ -13,11 +14,21 @@ interface Props {
   canManage: boolean;
 }
 
+type LimitKey = typeof CONNECTION_LIMITS[number];
+type ConfiguredPolicy = Omit<ChatPolicy, LimitKey> & { [K in LimitKey]?: number };
+const settingsPath = '/admin/api/chat-settings?view=configured';
+
+function formValues(saved: ConfiguredPolicy): ConfiguredPolicy {
+  const values: ConfiguredPolicy = parseChatPolicy(saved);
+  for (const key of CONNECTION_LIMITS) values[key] = saved[key];
+  return values;
+}
+
 export function ChatSettingsPage({ api, canManage }: Props) {
   const { language, t } = useI18n();
   const { message } = App.useApp();
   const { token } = theme.useToken();
-  const [form] = Form.useForm<ChatPolicy>();
+  const [form] = Form.useForm<ConfiguredPolicy>();
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -26,21 +37,21 @@ export function ChatSettingsPage({ api, canManage }: Props) {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void api<ChatPolicy>('/admin/api/chat-settings').then((policy) => {
-      if (!cancelled) { form.setFieldsValue(parseChatPolicy(policy)); setLoaded(true); }
+    void api<ConfiguredPolicy>(settingsPath).then((policy) => {
+      if (!cancelled) { form.setFieldsValue(formValues(policy)); setLoaded(true); }
     }).catch(() => {
       if (!cancelled) message.error(zh ? inlineCopy["text_e1b8864d"] : inlineCopy["Unable_to_load_chat_settings_de7244dd"]);
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [api, form, message, zh, attempt]);
 
-  const save = async (policy: ChatPolicy) => {
+  const save = async (policy: ConfiguredPolicy) => {
     setSaving(true);
     try {
-      const saved = await api<ChatPolicy>('/admin/api/chat-settings', {
+      const saved = await api<ConfiguredPolicy>(settingsPath, {
         method: 'PATCH', body: JSON.stringify(policy),
       });
-      form.setFieldsValue(saved);
+      form.setFieldsValue(formValues(saved));
       message.success(zh ? inlineCopy["text_64c60109"] : inlineCopy["Chat_settings_saved_2ec0a073"]);
     } catch { message.error(zh ? inlineCopy["text_a5fc967e"] : inlineCopy["Unable_to_save_Please_try_05cd3aad"]); }
     finally { setSaving(false); }

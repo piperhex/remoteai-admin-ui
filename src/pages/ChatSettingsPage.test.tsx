@@ -14,7 +14,7 @@ let container: HTMLDivElement;
 let saved: ChatPolicy | undefined;
 let loadedPolicy: Record<string, unknown>;
 const api = async <T,>(path: string, options?: RequestInit): Promise<T> => {
-  expect(path).toBe('/admin/api/chat-settings');
+  expect(path).toBe('/admin/api/chat-settings?view=configured');
   if (options?.method === 'PATCH') saved = JSON.parse(String(options.body)) as ChatPolicy;
   return (saved ?? loadedPolicy) as T;
 };
@@ -63,7 +63,7 @@ it('loads the default file limit and saves three independent attachment limits',
 it('keeps attachment settings read-only without management permission', async () => {
   await render(false);
   for (const name of ['loungeFileMaxMb', 'loungeGroupImageMaxMb', 'loungeDirectImageMaxMb',
-    'remoteCommandConcurrencyLimit']) {
+    'remoteCommandConcurrencyLimit', 'portMappingConnectionLimit', 'portMappingStreamLimit', 'chatSessionLimit']) {
     expect(input(name).disabled).toBe(true);
   }
   expect(container.querySelector('button[type=submit]')).toBeNull();
@@ -76,7 +76,7 @@ it('loads legacy settings with five commands and saves a separate limit of eight
   await fill('remoteCommandConcurrencyLimit', '8');
   await act(async () => container.querySelector('form')!.dispatchEvent(new Event('submit',
     { bubbles: true, cancelable: true })));
-  expect(saved).toMatchObject({ remoteCommandConcurrencyLimit: 8, chatSessionLimit: 5 });
+  expect(saved).toMatchObject({ remoteCommandConcurrencyLimit: 8, chatSessionLimit: 10 });
 });
 
 it('rejects command limits outside the shared bounds', async () => {
@@ -88,6 +88,26 @@ it('rejects command limits outside the shared bounds', async () => {
     expect(saved).toBeUndefined();
     expect(container.querySelector('.ant-form-item-explain-error')).not.toBeNull();
   }
+});
+
+it('loads missing connection limits, saves independent overrides, and restores defaults when cleared', async () => {
+  delete loadedPolicy.portMappingConnectionLimit;
+  delete loadedPolicy.portMappingStreamLimit;
+  loadedPolicy.chatSessionLimit = 5;
+  await render();
+  const fields = ['chatSessionLimit', 'portMappingConnectionLimit', 'portMappingStreamLimit'];
+  expect(fields.map(key => input(key).value)).toEqual(['5', '', '']);
+  expect(fields.map(key => input(key).placeholder)).toEqual(['10', '15', '24']);
+  const submit = () => act(async () => container.querySelector('form')!.dispatchEvent(new Event('submit',
+    { bubbles: true, cancelable: true })));
+  for (const [i, key] of fields.entries()) await fill(key, String(30 + i));
+  await submit();
+  expect(saved).toMatchObject({ chatSessionLimit: 30, portMappingConnectionLimit: 31, portMappingStreamLimit: 32 });
+  for (const key of fields) await fill(key, '');
+  await submit();
+  expect(fields.map(key => input(key).value)).toEqual(['', '', '']);
+  expect(saved).toBeDefined();
+  expect(fields.filter(key => Object.hasOwn(saved!, key))).toEqual([]);
 });
 
 it('switches remote command copy and keeps the existing Russian fallback', async () => {

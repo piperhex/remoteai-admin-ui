@@ -13,6 +13,7 @@ const directory = resolve('.codex-tmp/remote-command-evidence');
 await mkdir(directory, { recursive: true });
 const browser = await chromium.launch(testBrowserLaunchOptions({ headless: true }));
 const results = [];
+const limits = ['chatSessionLimit', 'portMappingConnectionLimit', 'portMappingStreamLimit'];
 try {
   for (const scenario of [
     { name: 'admin-web-light-zh-default', language: 'zh', dark: false, width: 1440, manage: true },
@@ -31,10 +32,12 @@ try {
     }, { profile, scenario });
     let policy = { ...DEFAULT_CHAT_POLICY };
     delete policy.remoteCommandConcurrencyLimit; // Legacy saved policy must load with five.
+    for (const key of limits) delete policy[key];
+    if (scenario.language === 'en') policy.chatSessionLimit = 5;
     let saves = 0;
     await context.route('**/auth/me', route => route.fulfill({ json: profile }));
     await context.route('**/admin/api/**', async route => {
-      if (!route.request().url().endsWith('/chat-settings')) {
+      if (new URL(route.request().url()).pathname !== '/admin/api/chat-settings') {
         await route.fulfill({ json: { items: [], total: 0 } }); return;
       }
       if (route.request().method() === 'PATCH') {
@@ -47,8 +50,9 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('http://127.0.0.1:1431/admin.html');
+    await page.goto(new URL('/admin.html', process.env.ADMIN_TEST_ORIGIN ?? 'http://127.0.0.1:1431').href);
     const field = page.locator('#remoteCommandConcurrencyLimit');
+    const policyForm = page.locator('form').filter({ has: field });
     await field.waitFor({ state: 'visible' });
     await page.waitForFunction(() => document.querySelector('#remoteCommandConcurrencyLimit')?.value === '5');
     assert.equal(await field.inputValue(), '5');
@@ -56,26 +60,52 @@ try {
       await page.waitForFunction(() => !document.querySelector('#remoteCommandConcurrencyLimit')?.disabled);
     }
     await page.screenshot({ path: resolve(directory, scenario.name + '.png') });
+    const connections = page.locator('.chat-policy-connections');
+    async function captureConnections(suffix) {
+      await connections.evaluate(card => card.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await connections.screenshot({ path: resolve(directory, scenario.name + suffix + '.png') });
+    }
+    const initial = scenario.language === 'en' ? ['5', '', ''] : ['', '', ''];
+    const inputs = limits.map(key => page.locator('#' + key));
+    assert.deepEqual(await Promise.all(inputs.map(input => input.inputValue())), initial);
+    assert.deepEqual(await Promise.all(inputs.map(input => input.getAttribute('placeholder'))), ['10', '15', '24']);
+    await captureConnections('-connections');
     if (scenario.manage) {
       await field.fill('8');
-      await page.locator('button[type=submit]').click();
+      await policyForm.locator('button[type=submit]').click();
       await page.waitForFunction(() => document.querySelector('.ant-message-success'));
       assert.equal(saves, 1);
       assert.equal(policy.remoteCommandConcurrencyLimit, 8);
-      assert.equal(policy.chatSessionLimit, 5);
+      assert.equal(policy.chatSessionLimit, initial[0] ? 5 : undefined);
       await page.locator('.chat-policy-remoteCommands').screenshot({
         path: resolve(directory, scenario.name + '-saved-eight.png'),
       });
       await field.fill('33');
-      await page.locator('.chat-policy-page form').evaluate(form => form.requestSubmit());
+      await policyForm.evaluate(form => form.requestSubmit());
       await page.locator('.chat-policy-remoteCommands .ant-form-item-explain-error').waitFor();
       assert.equal(saves, 1);
       await page.locator('.chat-policy-remoteCommands').screenshot({
         path: resolve(directory, scenario.name + '-invalid.png'),
       });
+      await field.fill('8');
+      for (const [index, input] of inputs.entries()) await input.fill(['5', '40', '48'][index]);
+      const submit = () => Promise.all([
+        page.waitForResponse(r => r.request().method() === 'PATCH' && r.url().includes('/chat-settings')),
+        policyForm.evaluate(form => form.requestSubmit()),
+      ]);
+      await submit();
+      assert.deepEqual(limits.map(key => policy[key]), [5, 40, 48]);
+      await page.reload();
+      await inputs[2].waitFor();
+      await page.waitForFunction(() => document.querySelector('#portMappingStreamLimit')?.value === '48');
+      await captureConnections('-connections-saved');
+      for (const input of inputs) await input.fill('');
+      await submit();
+      assert(limits.every(key => !Object.hasOwn(policy, key)));
     } else {
       assert(await field.isDisabled());
-      assert.equal(await page.locator('button[type=submit]').count(), 0);
+      assert((await Promise.all(inputs.map(input => input.isDisabled()))).every(Boolean));
+      assert.equal(await policyForm.locator('button[type=submit]').count(), 0);
     }
     assert.deepEqual(errors, []);
     results.push({ ...scenario, saves, fontSize: await field.evaluate(el => getComputedStyle(el).fontSize) });
