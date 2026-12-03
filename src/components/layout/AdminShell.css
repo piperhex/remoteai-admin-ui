@@ -16,6 +16,12 @@
   flex-shrink: 0;
 }
 
+.admin-sider:not(.ant-layout-sider-collapsed) > .ant-layout-sider-zero-width-trigger {
+  top: 9px;
+  inset-inline-end: 4px;
+  border-radius: 6px;
+}
+
 .admin-sider .ant-menu-root {
   flex: 1;
   min-height: 0;
@@ -23,4 +29,20 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
+}
+
+.admin-sider .ant-menu-root.ant-menu-inline :is(.ant-menu-item, .ant-menu-submenu-title) {
+  height: auto;
+  min-height: 40px;
+}
+
+.admin-sider .ant-menu-root.ant-menu-inline .ant-menu-title-content {
+  padding-block: 0.35em;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.admin-sider .ant-menu-sub .ant-menu-item .ant-menu-title-content {
+  padding-inline-start: 1em;
 }

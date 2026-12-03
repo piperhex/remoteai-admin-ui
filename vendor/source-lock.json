@@ -1,15 +1,15 @@
 {
   "sharedSource": {
     "repository": "https://github.com/piperhex/remoteai-shared.git",
-    "revision": "14b1c2bba03cb57dd4702a2b2a0270f723d12265"
+    "revision": "b0a6517f7ff2c8f1a32fe8aa445ae4efb9ddad57"
   },
   "repository": "https://github.com/piperhex/remoteai.git",
-  "revision": "e5f29566871633b50a13b84102a46ccb33da154f",
+  "revision": "b429627857c3a62a74dccbc2b6ace86caf04cac5",
   "languageSource": {
     "repository": "https://github.com/piperhex/remoteai-i18n.git",
-    "revision": "825d36ce6f3bde82de388458820dfd672204011c",
-    "version": "0.1.66",
-    "artifact": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.66/remoteai-i18n-0.1.66.tgz"
+    "revision": "49c640d4ee37863feb1d198436883bcb9624fd21",
+    "version": "0.1.67",
+    "artifact": "https://github.com/piperhex/remoteai-i18n/releases/download/i18n-v0.1.67/remoteai-i18n-0.1.67.tgz"
   },
   "packages": {
     "shared": "remoteai-shared-0.1.0-33117773971257d4.tgz"

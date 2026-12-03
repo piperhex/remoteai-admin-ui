@@ -1,39 +1,14 @@
 import { useMemo, type ReactNode } from "react";
-import { App as AntApp, Avatar, Button, Dropdown, Layout, Menu, Space, Tooltip, Typography } from "antd";
+import { App as AntApp, Avatar, Button, Dropdown, Layout, Space, Tooltip, Typography } from "antd";
 import type { MenuProps } from "antd";
-import {
-  Activity,
-  ChartNoAxesCombined,
-  Download,
-  FileClock,
-  BadgeCheck,
-  BellRing,
-  Coins,
-  FolderCog,
-  FolderOpen,
-  GitPullRequest,
-  KeyRound,
-  Languages,
-  LogOut,
-  MailPlus,
-  Mails,
-  MessageSquareText,
-  Moon,
-  PackageOpen,
-  Rows3,
-  Shield,
-  Sun,
-  Sparkles,
-  UserRound,
-  Users,
-} from "lucide-react";
-import { LANGUAGE_OPTIONS, type TranslationKey } from "../../i18n";
-import { useI18n } from "../../i18n-context";
+import { Download, KeyRound, Languages, LogOut, Moon, Sun, UserRound } from "lucide-react";
 import { LanguageSelect } from "@remoteai/shared/localization/LanguageSelect";
-import type { MenuKey, Permission, Profile } from "../../types";
+import { LANGUAGE_OPTIONS } from "../../i18n";
+import { useI18n } from "../../i18n-context";
+import type { MenuKey, Profile } from "../../types";
 import { getLatestAndroidApkUrl } from "../../utils/releaseDownloads";
+import { AdminNavigation, pageLabel } from "./AdminNavigation";
 import "./AdminShell.css";
-import { marketText } from '@remoteai/shared/provider-market/i18n';
 
 interface AdminShellProps {
   activeKey: MenuKey;
@@ -46,61 +21,6 @@ interface AdminShellProps {
   onOpenPassword: () => void;
   onSignOut: () => Promise<void>;
 }
-
-const menuLabelKeys: Record<Exclude<MenuKey, 'providerMarket'>, TranslationKey> = {
-  chatTraffic: "nav.chatTraffic",
-  dashboard: "nav.dashboard",
-  myAccounts: "nav.myAccounts",
-  users: "nav.users",
-  roles: "nav.roles",
-  officialAccounts: "nav.officialAccounts",
-  officialModels: "nav.officialModels",
-  announcement: "nav.announcement",
-  browserHome: "nav.browserHome",
-  browserExtensions: "nav.browserExtensions",
-  fileSharing: "nav.fileSharing",
-  chatSettings: "nav.chatSettings",
-  updateSharing: "nav.updateSharing",
-  currency: "nav.currency",
-  tokenPricing: "nav.tokenPricing",
-  codexHomePresets: "nav.codexHomePresets",
-  emailTemplates: "nav.emailTemplates",
-  skills: "nav.skills",
-  promptPlugins: "nav.promptPlugins",
-  feedback: "nav.feedback",
-  telemetry: "nav.telemetry",
-  audit: "nav.audit",
-  invitations: "nav.invitations",
-  approvals: "nav.approvals",
-};
-
-const menuPermissions: Record<MenuKey, Permission> = {
-  chatTraffic: "admin.chat-traffic.read",
-  dashboard: "admin.dashboard.read",
-  myAccounts: "self.accounts.read",
-  users: "admin.users.read",
-  roles: "admin.roles.read",
-  officialAccounts: "admin.official-accounts.read",
-  officialModels: "admin.official-accounts.read",
-  announcement: "admin.announcements.read",
-  browserHome: "admin.browser-home.read",
-  browserExtensions: "admin.browser-extensions.read",
-  fileSharing: "admin.file-sharing.read",
-  chatSettings: "admin.chat-settings.read",
-  updateSharing: "admin.update-sharing.read",
-  currency: "admin.currency.read",
-  tokenPricing: "admin.token-pricing.read",
-  providerMarket: "admin.provider-market.read",
-  codexHomePresets: "admin.codex-home-presets.read",
-  emailTemplates: "admin.email-templates.read",
-  skills: "admin.skills.read",
-  promptPlugins: "admin.prompt-plugins.read",
-  feedback: "admin.feedback.read",
-  telemetry: "admin.telemetry.read",
-  audit: "admin.audit-logs.read",
-  invitations: "admin.invitations.read",
-  approvals: "admin.approvals.read",
-};
 
 export function AdminShell({
   activeKey,
@@ -115,44 +35,6 @@ export function AdminShell({
 }: AdminShellProps) {
   const { message } = AntApp.useApp();
   const { language, setLanguage, t } = useI18n();
-  const menuItems = useMemo<MenuProps["items"]>(() => {
-    const permissions = new Set(profile?.permissions ?? []);
-    const items = [
-      { key: "dashboard" as const, icon: <ChartNoAxesCombined size={17} />, label: t("nav.dashboard") },
-      { key: "myAccounts" as const, icon: <Rows3 size={17} />, label: t("nav.myAccounts") },
-      { key: "users" as const, icon: <Users size={17} />, label: t("nav.users") },
-      { key: "roles" as const, icon: <Shield size={17} />, label: t("nav.roles") },
-      { key: "officialAccounts" as const, icon: <BadgeCheck size={17} />, label: t("nav.officialAccounts") },
-      { key: "officialModels" as const, icon: <Rows3 size={17} />, label: t("nav.officialModels") },
-      { key: "announcement" as const, icon: <BellRing size={17} />, label: t("nav.announcement") },
-      { key: "browserExtensions" as const, icon: <Rows3 size={17} />, label: t("nav.browserExtensions") },
-      { key: "browserHome" as const, icon: <Rows3 size={17} />, label: t("nav.browserHome") },
-      { key: "fileSharing" as const, icon: <FolderOpen size={17} />, label: t("nav.fileSharing") },
-      { key: "chatSettings" as const, icon: <MessageSquareText size={17} />, label: t("nav.chatSettings") },
-      { key: "updateSharing" as const, icon: <Download size={17} />, label: t("nav.updateSharing") },
-      { key: "chatTraffic" as const, icon: <ChartNoAxesCombined size={17} />, label: t("nav.chatTraffic") },
-      { key: "tokenPricing" as const, icon: <Coins size={17} />, label: t("nav.tokenPricing") },
-      { key: "providerMarket" as const, icon: <PackageOpen size={17} />, label: marketText(language)('market.title') },
-      { key: "currency" as const, icon: <Coins size={17} />, label: t("nav.currency") },
-      { key: "codexHomePresets" as const, icon: <FolderCog size={17} />, label: t("nav.codexHomePresets") },
-      { key: "emailTemplates" as const, icon: <Mails size={17} />, label: t("nav.emailTemplates") },
-      { key: "skills" as const, icon: <PackageOpen size={17} />, label: t("nav.skills") },
-      { key: "promptPlugins" as const, icon: <Sparkles size={17} />, label: t("nav.promptPlugins") },
-      { key: "feedback" as const, icon: <MessageSquareText size={17} />, label: t("nav.feedback") },
-      { key: "telemetry" as const, icon: <Activity size={17} />, label: t("nav.telemetry") },
-      { key: "audit" as const, icon: <FileClock size={17} />, label: t("nav.audit") },
-      { key: "invitations" as const, icon: <MailPlus size={17} />, label: t("nav.invitations") },
-      { key: "approvals" as const, icon: <GitPullRequest size={17} />, label: t("nav.approvals") },
-    ];
-    return items.filter((item) => (
-      permissions.has(menuPermissions[item.key])
-      || (
-        item.key === "officialAccounts"
-        && permissions.has("admin.official-accounts.read-own")
-      )
-    ));
-  }, [language, profile?.permissions, t]);
-
   const avatarMenu = useMemo<MenuProps["items"]>(() => [
     { key: "profile", icon: <UserRound size={15} />, label: t("header.profile") },
     { key: "password", icon: <KeyRound size={15} />, label: t("header.password") },
@@ -173,19 +55,12 @@ export function AdminShell({
             <span>{t("app.subtitle")}</span>
           </div>
         </div>
-        <Menu
-          theme="dark"
-          selectedKeys={[activeKey]}
-          items={menuItems}
-          onClick={(event) => onMenuChange(event.key as MenuKey)}
-          mode="inline"
-        />
+        <AdminNavigation activeKey={activeKey} permissions={profile?.permissions} onMenuChange={onMenuChange} />
       </Layout.Sider>
       <Layout>
         <header className="app-header">
           <div className="brand-copy">
-            <strong>{activeKey === 'providerMarket' ? marketText(language)('market.title')
-              : t(menuLabelKeys[activeKey])}</strong>
+            <strong>{pageLabel(activeKey, language, t)}</strong>
             <span>{profile?.email}</span>
           </div>
           <div className="header-actions">
