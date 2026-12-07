@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Card, Form, Input, Space, Typography } from 'antd';
+import { Alert, Button, Space, Typography } from 'antd';
 import { Plus, Trash2 } from 'lucide-react';
 import { useI18n } from '../i18n-context';
+import { ProfileEditor } from './browserProfiles/ProfileEditor';
+import { validProfile, type Profile } from './browserProfiles/model';
 
-interface Profile { id: string; name: string; desktop: string; mobile: string }
 interface Catalog { profiles: Profile[]; revision: number }
 interface Props { api: <T>(path: string, options?: RequestInit) => Promise<T>; canManage: boolean }
 const endpoint = '/admin/api/browser-agents';
-const validHeader = (value: string) => /^[\x20-\x7e]{1,1024}$/.test(value) && value.trim() === value;
 
 export function BrowserAgentProfilesPage({ api, canManage }: Props) {
   const { t } = useI18n();
@@ -29,7 +29,7 @@ export function BrowserAgentProfilesPage({ api, canManage }: Props) {
     edit((catalog?.profiles ?? []).map(row => row.id === id ? { ...row, ...patch } : row));
   const save = async () => {
     if (!catalog || busy) return;
-    if (catalog.profiles.some(p => !p.name.trim() || !validHeader(p.desktop) || !validHeader(p.mobile))) {
+    if (catalog.profiles.some(p => !validProfile(p))) {
       setError('browserAgents.invalid'); return;
     }
     setBusy(true); setError(undefined);
@@ -44,26 +44,16 @@ export function BrowserAgentProfilesPage({ api, canManage }: Props) {
     {error && <Alert type="error" showIcon message={t(error)} />}
     <Space wrap>
       {canManage && <Button icon={<Plus size={16} />} disabled={!catalog || busy || catalog.profiles.length >= 50}
-        onClick={() => edit([...(catalog?.profiles ?? []), { id: crypto.randomUUID(), name: '', desktop: '', mobile: '' }])}>
+        onClick={() => edit([...(catalog?.profiles ?? []), { id: crypto.randomUUID(), name: '', desktop: '', mobile: '',
+          environment: { storage: 'isolated' } }])}>
         {t('browserAgents.add')}</Button>}
       {canManage && <Button type="primary" loading={busy && dirty} disabled={busy || !dirty}
         onClick={() => void save()}>{t('common.save')}</Button>}
       <Button disabled={busy} onClick={() => void refresh()}>{t('common.refresh')}</Button>
     </Space>
-    {catalog?.profiles.map(profile => <Card key={profile.id} size="small">
-      <Form layout="vertical" component="div" disabled={!canManage || busy}>
-        <Form.Item label={t('common.name')} htmlFor={profile.id + '-name'} required>
-          <Input id={profile.id + '-name'} maxLength={80} value={profile.name}
-            onChange={e => update(profile.id, { name: e.target.value })} />
-        </Form.Item>
-        {(['desktop', 'mobile'] as const).map(field => <Form.Item key={field} required
-          label={t(field === 'desktop' ? 'browserAgents.desktop' : 'browserAgents.mobile')} htmlFor={profile.id + field}>
-          <Input.TextArea id={profile.id + field} autoSize={{ minRows: 2 }} maxLength={1024} value={profile[field]}
-            onChange={e => update(profile.id, { [field]: e.target.value })} />
-        </Form.Item>)}
-        {canManage && <Button danger type="text" icon={<Trash2 size={16} />}
-          onClick={() => edit(catalog.profiles.filter(row => row.id !== profile.id))}>{t('common.delete')}</Button>}
-      </Form>
-    </Card>)}
+    {catalog?.profiles.map(profile => <ProfileEditor key={profile.id} profile={profile} disabled={!canManage || busy}
+      update={patch => update(profile.id, patch)} remove={canManage && <Button danger type="text" disabled={busy}
+        icon={<Trash2 size={16} />} onClick={() => edit(catalog.profiles.filter(row => row.id !== profile.id))}>
+        {t('common.delete')}</Button>} />)}
   </Space>;
 }
