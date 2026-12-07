@@ -21,6 +21,7 @@ import { LoginView } from "./components/LoginView";
 import { useAuthenticatedApi } from "./hooks/useAuthenticatedApi";
 import { ApprovalsPage } from "./pages/ApprovalsPage";
 import { AnnouncementPage } from "./pages/AnnouncementPage";
+import { BrowserAgentProfilesPage } from "./pages/BrowserAgentProfilesPage";
 import { BrowserExtensionsPage } from "./pages/BrowserExtensionsPage";
 import { BrowserHomePage } from "./pages/BrowserHomePage";
 import { FileSharingPage } from "./pages/FileSharingPage";
@@ -1225,6 +1226,9 @@ export function AdminConsole({ dark, onThemeChange }: AdminConsoleProps) {
       );
     }
 
+    if (activeKey === "browserAgents") {
+      return <BrowserAgentProfilesPage api={api} canManage={Boolean(profile?.permissions?.includes('admin.browser-agents.manage'))} />;
+    }
     if (activeKey === "browserExtensions") {
       return <BrowserExtensionsPage api={api}
         canManage={Boolean(profile?.permissions?.includes('admin.browser-extensions.manage'))} />;

@@ -11,6 +11,7 @@ export type MenuKey =
   | "officialAccounts"
   | "officialModels"
   | "announcement"
+  | "browserAgents"
   | "browserHome"
   | "browserExtensions"
   | "fileSharing"

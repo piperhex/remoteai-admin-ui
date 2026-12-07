@@ -23,7 +23,7 @@ const navigation: NavigationEntry[] = [
   { key: "nav.group.chat", icon: MessagesSquare, pages: ["chatSettings", "chatTraffic"] },
   { key: "nav.group.marketplace", icon: PackageOpen, pages: ["providerMarket", "skills", "promptPlugins"] },
   { key: "nav.group.clients", icon: Monitor,
-    pages: ["browserHome", "browserExtensions", "codexHomePresets", "telemetry"] },
+    pages: ["browserHome", "browserAgents", "browserExtensions", "codexHomePresets", "telemetry"] },
   { key: "nav.group.files", icon: FolderDown, pages: ["fileSharing", "updateSharing"] },
   { key: "nav.group.notifications", icon: BellRing, pages: ["announcement", "emailTemplates"] },
   { key: "feedback", icon: MessageSquareText },
