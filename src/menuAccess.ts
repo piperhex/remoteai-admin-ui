@@ -65,5 +65,6 @@ export function firstAccessibleMenu(profile: Profile | null | undefined): MenuKe
 
 export function canAccessMenu(key: MenuKey, permissions: ReadonlySet<Permission>) {
   return permissions.has(menuPermissions[key])
+    || (key === "emailTemplates" && permissions.has("admin.mail-services.manage"))
     || (key === "officialAccounts" && permissions.has("admin.official-accounts.read-own"));
 }

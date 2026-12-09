@@ -20,8 +20,11 @@ import { Edit3, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useI18n } from "../i18n-context";
 import type { EmailTemplate, MailServiceConfig, MailServiceInput } from "../types";
 import { formatDate } from "../utils/format";
+import { MailboxOAuthSettings } from "./MailboxOAuthSettings";
 
 interface EmailTemplatesPageProps {
+  api: <T>(path: string, options?: RequestInit) => Promise<T>;
+  canReadTemplates: boolean;
   templates: EmailTemplate[];
   loading: boolean;
   saving: boolean;
@@ -61,6 +64,8 @@ function renderPreview(value: string, template: EmailTemplate | null) {
 }
 
 export function EmailTemplatesPage({
+  api,
+  canReadTemplates,
   templates,
   loading,
   saving,
@@ -220,8 +225,11 @@ export function EmailTemplatesPage({
 
   return (
     <>
-      <h1 className="page-title">{t("emailTemplates.title")}</h1>
-      <Typography.Paragraph type="secondary">{t("emailTemplates.description")}</Typography.Paragraph>
+      <div className="toolbar">
+        <h1 className="page-title">{t("nav.emailTemplates")}</h1>
+        {canManageMailServices && <MailboxOAuthSettings api={api} />}
+      </div>
+      {canReadTemplates && <Typography.Paragraph type="secondary">{t("emailTemplates.description")}</Typography.Paragraph>}
       <Tabs items={[
         {
           key: "templates",
@@ -261,7 +269,7 @@ export function EmailTemplatesPage({
             </div>
           </>,
         },
-      ]} />
+      ].filter(item => item.key !== "templates" || canReadTemplates)} />
 
       <Modal title={editing ? t("emailTemplates.editTitle", { name: editing.name }) : ""}
         open={Boolean(editing)} width={860} confirmLoading={saving}

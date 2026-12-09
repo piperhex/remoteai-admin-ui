@@ -892,7 +892,7 @@ export function AdminConsole({ dark, onThemeChange }: AdminConsoleProps) {
     if (activeKey === "promptPlugins") void loadPromptPlugins();
     if (activeKey === "feedback") void loadMailServices();
     if (activeKey === "emailTemplates") {
-      void loadEmailTemplates();
+      if (profile.permissions?.includes("admin.email-templates.read")) void loadEmailTemplates();
       void loadMailServices();
     }
     if (activeKey === "audit") void loadAuditLogs();
@@ -1412,6 +1412,8 @@ export function AdminConsole({ dark, onThemeChange }: AdminConsoleProps) {
     if (activeKey === "emailTemplates") {
       return (
         <EmailTemplatesPage
+          api={api}
+          canReadTemplates={Boolean(profile?.permissions?.includes("admin.email-templates.read"))}
           templates={emailTemplates}
           loading={emailTemplatesLoading}
           saving={emailTemplateSaving}
