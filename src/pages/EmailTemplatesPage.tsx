@@ -21,6 +21,7 @@ import { useI18n } from "../i18n-context";
 import type { EmailTemplate, MailServiceConfig, MailServiceInput } from "../types";
 import { formatDate } from "../utils/format";
 import { MailboxOAuthSettings } from "./MailboxOAuthSettings";
+import { MailboxPushSettings } from "./MailboxPushSettings";
 
 interface EmailTemplatesPageProps {
   api: <T>(path: string, options?: RequestInit) => Promise<T>;
@@ -227,7 +228,10 @@ export function EmailTemplatesPage({
     <>
       <div className="toolbar">
         <h1 className="page-title">{t("nav.emailTemplates")}</h1>
-        {canManageMailServices && <MailboxOAuthSettings api={api} />}
+        {canManageMailServices && <Space wrap>
+          <MailboxOAuthSettings api={api} />
+          <MailboxPushSettings api={api} />
+        </Space>}
       </div>
       {canReadTemplates && <Typography.Paragraph type="secondary">{t("emailTemplates.description")}</Typography.Paragraph>}
       <Tabs items={[
