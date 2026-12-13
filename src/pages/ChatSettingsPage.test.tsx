@@ -60,9 +60,32 @@ it('loads the default file limit and saves three independent attachment limits',
     { bubbles: true, cancelable: true })));
   expect(saved).toMatchObject({ loungeFileMaxMb: 500, loungeGroupImageMaxMb: 2, loungeDirectImageMaxMb: 5 });
 });
+const mapKeys = ['mindMapRequestMaxKiB', 'mindMapNodeLimit', 'mindMapAttachmentLimit', 'mindMapAttachmentMaxMiB'];
+
+it('loads defaults for old servers, validates and saves independent workbook limits', async () => {
+  for (const key of mapKeys) delete loadedPolicy[key];
+  loadedPolicy.conversationSyncRelayKbps = 800;
+  await render();
+  expect(mapKeys.map(key => input(key).value)).toEqual(['512', '4000', '256', '16']);
+  const submit = () => act(async () => container.querySelector('form')!.dispatchEvent(new Event('submit',
+    { bubbles: true, cancelable: true })));
+  for (const [index, key] of mapKeys.entries()) {
+    await fill(key, ['4097', '0', '1.5', '65'][index]);
+    await submit();
+    expect(saved).toBeUndefined();
+    await fill(key, ['1024', '6000', '512', '32'][index]);
+  }
+  await submit();
+  expect(saved).toMatchObject({ mindMapRequestMaxKiB: 1024, mindMapNodeLimit: 6000,
+    mindMapAttachmentLimit: 512, mindMapAttachmentMaxMiB: 32, loungeFileMaxMb: 300, conversationSyncRelayKbps: 800 });
+  await render(true, 'en');
+  expect(container.textContent).toContain('Mind maps');
+  expect(input(mapKeys[0]).value).toBe('1024');
+});
+
 it('keeps attachment settings read-only without management permission', async () => {
   await render(false);
-  for (const name of ['loungeFileMaxMb', 'loungeGroupImageMaxMb', 'loungeDirectImageMaxMb',
+  for (const name of [...mapKeys, 'loungeFileMaxMb', 'loungeGroupImageMaxMb', 'loungeDirectImageMaxMb',
     'remoteCommandConcurrencyLimit', 'portMappingConnectionLimit', 'portMappingStreamLimit', 'chatSessionLimit']) {
     expect(input(name).disabled).toBe(true);
   }

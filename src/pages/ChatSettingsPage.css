@@ -3,14 +3,17 @@
 .chat-policy-heading h2.ant-typography { margin: 0 0 8px; font-size: 26px; }
 .chat-policy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .chat-policy-images { grid-row: span 2; }
-.chat-policy-files { grid-column: 1 / -1; }
+.chat-policy-files, .chat-policy-mindMap { grid-column: 1 / -1; }
 .chat-policy-section .ant-card-body { padding: 24px; }
 .chat-policy-section-heading { margin-bottom: 16px; }
 .chat-policy-section-heading h4.ant-typography { margin: 0 0 4px; font-size: 17px; }
 .chat-policy-section-heading .ant-typography { font-size: 13px; line-height: 1.6; }
 .chat-policy-section-fields { display: grid; gap: 20px; }
 .chat-policy-images .chat-policy-section-fields { gap: 28px; padding-top: 8px; }
-.chat-policy-files .chat-policy-section-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+:is(.chat-policy-files, .chat-policy-mindMap) .chat-policy-section-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
 .chat-policy-field { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .chat-policy-field-copy { flex: 1; min-width: 0; display: grid; gap: 5px; padding-top: 4px; }
 .chat-policy-field-copy label { font-weight: 500; line-height: 1.5; cursor: pointer; }
@@ -29,7 +32,10 @@
   .chat-policy-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .chat-policy-images { grid-row: auto; }
   .chat-policy-images .chat-policy-section-fields { gap: 20px; padding-top: 0; }
-  .chat-policy-files .chat-policy-section-fields { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  :is(.chat-policy-files, .chat-policy-mindMap) .chat-policy-section-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
 }
 @media (max-width: 520px) {
   .chat-policy-heading h2.ant-typography { font-size: 22px; }

@@ -49,7 +49,8 @@ export function ChatSettingsPage({ api, canManage }: Props) {
     setSaving(true);
     try {
       const saved = await api<ConfiguredPolicy>(settingsPath, {
-        method: 'PATCH', body: JSON.stringify(policy),
+        // This endpoint replaces the policy, including values without controls on this page.
+        method: 'PATCH', body: JSON.stringify({ ...form.getFieldsValue(true), ...policy }),
       });
       form.setFieldsValue(formValues(saved));
       message.success(zh ? inlineCopy["text_64c60109"] : inlineCopy["Chat_settings_saved_2ec0a073"]);

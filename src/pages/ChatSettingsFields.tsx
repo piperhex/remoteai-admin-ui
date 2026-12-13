@@ -2,7 +2,8 @@ import inlineCopy from '@remoteai/i18n/copy/inline/admin/pages/ChatSettingsField
 import { interpolate as interpolateCopy } from '@remoteai/i18n';
 import { Card, Form, InputNumber, Switch, Typography } from 'antd';
 import { CHAT_POLICY_FIELDS } from '@remoteai/shared/remote-chat/policy';
-import { CONNECTION_LIMITS, POLICY_SECTIONS, type PolicyField } from './chatPolicyFields';
+import { MIND_MAP_FIELDS } from '@remoteai/shared/chat/mindMapLimits';
+import { CONNECTION_LIMITS, POLICY_SECTIONS, type PolicyField, type PolicySection } from './chatPolicyFields';
 import { TitleSettingsFields } from './TitleSettingsFields';
 
 function SettingField({ field, language }: { field: PolicyField; language: 0 | 1 }) {
@@ -10,7 +11,7 @@ function SettingField({ field, language }: { field: PolicyField; language: 0 | 1
   const unlimited = min === -1;
   const toggle = field.key === 'fileBulkEnabled';
   const optionalLimit = CONNECTION_LIMITS.some(key => key === field.key);
-  const validateLimit = optionalLimit || field.key === 'remoteCommandConcurrencyLimit';
+  const validateLimit = optionalLimit || field.key === 'remoteCommandConcurrencyLimit' || field.key in MIND_MAP_FIELDS;
   const numericMessage = max === undefined
     ? (language === 0 ? interpolateCopy(inlineCopy["value1_ec362808"], { value1: String(min) }) : interpolateCopy(inlineCopy["Enter_a_whole_number_of_e9226f3c"], { value1: String(min) }))
     : (language === 0 ? interpolateCopy(inlineCopy["value1value2_ebe594d5"], { value1: String(min), value2: String(max) }) : interpolateCopy(inlineCopy["Enter_a_whole_number_from_c2f31bd1"], { value1: String(min), value2: String(max) }));
@@ -39,9 +40,7 @@ function SettingField({ field, language }: { field: PolicyField; language: 0 | 1
 }
 export function ChatSettingsFields({ zh, loading }: { zh: boolean; loading: boolean }) {
   const language = zh ? 0 : 1;
-  return <div className="chat-policy-grid">
-    <TitleSettingsFields zh={zh} loading={loading} />
-    {POLICY_SECTIONS.map((section) => <Card key={section.key} loading={loading}
+  const renderSection = (section: PolicySection) => <Card key={section.key} loading={loading}
       className={'chat-policy-section chat-policy-' + section.key}>
       <div className="chat-policy-section-heading">
         <Typography.Title level={4}>{section.title[language]}</Typography.Title>
@@ -50,6 +49,10 @@ export function ChatSettingsFields({ zh, loading }: { zh: boolean; loading: bool
       <div className="chat-policy-section-fields">
         {section.fields.map((field) => <SettingField key={field.key} field={field} language={language} />)}
       </div>
-    </Card>)}
+    </Card>;
+  return <div className="chat-policy-grid">
+    {POLICY_SECTIONS.filter(section => section.key === 'mindMap').map(renderSection)}
+    <TitleSettingsFields zh={zh} loading={loading} />
+    {POLICY_SECTIONS.filter(section => section.key !== 'mindMap').map(renderSection)}
   </div>;
 }
