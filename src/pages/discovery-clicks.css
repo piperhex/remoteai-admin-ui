@@ -101,3 +101,22 @@
   .discovery-controls { width: 100%; }
   .discovery-controls .ant-select { flex: 1 1 10em; }
 }
+
+@media (max-width: 575px) {
+  .discovery-clicks th,
+  .discovery-clicks .ant-table-column-title,
+  .discovery-clicks .discovery-card-link > span {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .discovery-clicks th.ant-table-cell-fix-left { word-break: keep-all; }
+
+  .discovery-clicks .ant-table-column-sorters {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .discovery-clicks .ant-table-column-title { flex: none; }
+}

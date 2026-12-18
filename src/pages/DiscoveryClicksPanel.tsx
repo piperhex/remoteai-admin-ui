@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Alert, Button, Empty, Segmented, Select, Skeleton, Table, type TableColumnsType } from "antd";
 import { CalendarDays, ChevronRight, LayoutGrid, MousePointerClick, Users } from "lucide-react";
 import type { Translate } from "../i18n";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useI18n } from "../i18n-context";
 import {
   cardName, cardRows, clickPlatforms, clickSummary, dailyRows,
@@ -19,6 +20,13 @@ interface Props {
 type View = "cards" | "days";
 type CardRow = ReturnType<typeof cardRows>[number];
 type DailyRow = ReturnType<typeof dailyRows>[number];
+
+// Leave the first two metrics beside the pinned label before scrolling to the platform breakdown.
+function useColumnWidths() {
+  return useMediaQuery("(max-width: 575px)")
+    ? { label: 108, metric: 100, clicks: 100, users: 100 }
+    : { label: 146, metric: 116, clicks: 160, users: 130 };
+}
 
 function platformColumns<Row>(
   t: Translate, format: Intl.NumberFormat, counts: (row: Row) => DiscoveryCounts,
@@ -59,15 +67,17 @@ function ClickMetrics({ series, filter, format }: SeriesProps) {
 
 function DailyClicks({ series, filter, format }: SeriesProps) {
   const { t } = useI18n();
+  const width = useColumnWidths();
   const rows = dailyRows(series, filter);
   const max = Math.max(1, ...rows.map(row => row.clicks));
   const columns: TableColumnsType<DailyRow> = [
-    { title: t("dashboard.activityDate"), dataIndex: "date", width: 146, fixed: "left" },
-    { title: t("discoveryClicks.dailyClicks"), dataIndex: "clicks", align: "right", width: 160,
+    { title: t("dashboard.activityDate"), dataIndex: "date", width: width.label, fixed: "left" },
+    { title: t("discoveryClicks.dailyClicks"), dataIndex: "clicks", align: "right", width: width.clicks,
       render: (clicks: number) => <div className="discovery-day-count">
         <span aria-hidden style={{ width: `${clicks / max * 100}%` }} />{format.format(clicks)}
       </div> },
-    { title: t("discoveryClicks.dailyUsers"), dataIndex: "users", align: "right", width: 130, render: format.format },
+    { title: t("discoveryClicks.dailyUsers"), dataIndex: "users", align: "right", width: width.users,
+      render: format.format },
   ];
   if (filter === "all") columns.push({
     title: t("discoveryClicks.dailyPlatforms"), key: "platforms",
@@ -87,21 +97,22 @@ interface CardTableProps {
 
 function CardClicks({ data, filter, format, open }: CardTableProps) {
   const { t } = useI18n();
+  const { label, metric } = useColumnWidths();
   const columns: TableColumnsType<CardRow> = [
-    { title: t("discoveryClicks.card"), dataIndex: "card", width: 146, fixed: "left", render: (card: string) => {
+    { title: t("discoveryClicks.card"), dataIndex: "card", width: label, fixed: "left", render: (card: string) => {
       const name = cardName(card, t);
       return <Button type="link" className="discovery-card-link" size="small" onClick={() => open(card)}
         aria-label={t("discoveryClicks.openDaily", { card: name })}>
         {name}<ChevronRight size={14} aria-hidden />
       </Button>;
     } },
-    { title: t("discoveryClicks.todayClicks"), dataIndex: ["today", "clicks"], align: "right", width: 116,
+    { title: t("discoveryClicks.todayClicks"), dataIndex: ["today", "clicks"], align: "right", width: metric,
       render: format.format, sorter: (a, b) => a.today.clicks - b.today.clicks },
-    { title: t("discoveryClicks.todayUsers"), dataIndex: ["today", "users"], align: "right", width: 116,
+    { title: t("discoveryClicks.todayUsers"), dataIndex: ["today", "users"], align: "right", width: metric,
       render: format.format, sorter: (a, b) => a.today.users - b.today.users },
-    { title: t("discoveryClicks.totalClicks"), dataIndex: ["total", "clicks"], align: "right", width: 116,
+    { title: t("discoveryClicks.totalClicks"), dataIndex: ["total", "clicks"], align: "right", width: metric,
       render: format.format, sorter: (a, b) => a.total.clicks - b.total.clicks },
-    { title: t("discoveryClicks.totalUsers"), dataIndex: ["total", "users"], align: "right", width: 116,
+    { title: t("discoveryClicks.totalUsers"), dataIndex: ["total", "users"], align: "right", width: metric,
       render: format.format, sorter: (a, b) => a.total.users - b.total.users },
   ];
   if (filter === "all") columns.push({
