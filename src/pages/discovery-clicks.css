@@ -1,0 +1,103 @@
+.discovery-clicks {
+  min-height: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.discovery-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.discovery-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.discovery-controls .ant-select {
+  width: 12em;
+  max-width: 100%;
+}
+
+.discovery-controls .ant-segmented-item-label,
+.discovery-controls .ant-segmented-item-icon {
+  display: flex;
+  align-items: center;
+}
+
+.discovery-dates {
+  color: var(--dashboard-muted);
+  font-size: 0.93em;
+  margin-bottom: 8px;
+}
+
+.discovery-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 18px;
+}
+
+.discovery-metrics > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.discovery-metrics dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dashboard-muted);
+  font-weight: 400;
+  font-size: 0.93em;
+}
+
+.discovery-metrics svg { flex-shrink: 0; color: #3884ed; }
+.discovery-metrics > div:nth-child(even) svg { color: #129d86; }
+
+.discovery-metrics dd {
+  margin: 5px 0 0;
+  font-size: 1.85em;
+  line-height: 1.2;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.discovery-clicks .discovery-card-link {
+  gap: 2px;
+  padding-inline: 0;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  text-align: start;
+}
+
+.discovery-card-link svg { flex-shrink: 0; }
+
+.discovery-clicks .ant-table-cell { word-break: normal; }
+.discovery-no-clicks { color: var(--dashboard-muted); }
+
+.discovery-day-count {
+  position: relative;
+  padding: 2px 6px;
+  font-weight: 500;
+}
+
+.discovery-day-count span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: rgba(50, 132, 242, 0.15);
+}
+
+@media (max-width: 800px) {
+  .discovery-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .discovery-controls { width: 100%; }
+  .discovery-controls .ant-select { flex: 1 1 10em; }
+}

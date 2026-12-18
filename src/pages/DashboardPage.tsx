@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { dashboardPlatforms, dashboardTrendOption } from "./dashboard-trend";
 import { DailyActiveTable } from "./DailyActiveTable";
+import { DiscoveryClicksPanel } from "./DiscoveryClicksPanel";
+import { useDiscoveryClicks } from "../hooks/useDiscoveryClicks";
 import { ChatTrafficPanel } from "./ChatTrafficPanel";
 import { ServerBandwidthPanel } from "./ServerBandwidthPanel";
 import type { TrafficApi } from "../chat-traffic-types";
@@ -53,6 +55,7 @@ export function DashboardPage({
   onRefresh,
 }: DashboardPageProps) {
   const { language, t } = useI18n();
+  const discovery = useDiscoveryClicks(api, days);
   const number = useMemo(() => new Intl.NumberFormat(language === "zh" ? "zh-CN" : "en-US"), [language]);
   const summary = data?.summary;
   const muted = dark ? "#8fa0b5" : "#64748b";
@@ -210,7 +213,10 @@ export function DashboardPage({
             ]}
             onChange={(value) => onDaysChange(value as 7 | 30 | 90)}
           />
-          <Button loading={loading} icon={<RefreshCw size={15} />} onClick={() => void onRefresh()}>
+          <Button loading={loading || discovery.loading} icon={<RefreshCw size={15} />} onClick={() => {
+            discovery.refresh();
+            void onRefresh();
+          }}>
             {t("common.refresh")}
           </Button>
         </div>
@@ -241,6 +247,8 @@ export function DashboardPage({
       <ServerBandwidthPanel api={api} dark={dark} />
 
       <ChatTrafficPanel data={data?.chatTraffic} dark={dark} loading={loading} />
+
+      <DiscoveryClicksPanel {...discovery} />
 
       <DailyActiveTable data={data?.dailyActiveTrend ?? []} loading={loading} />
 
