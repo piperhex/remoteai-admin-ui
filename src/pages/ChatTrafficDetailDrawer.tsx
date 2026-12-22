@@ -28,7 +28,7 @@ export function ChatTrafficDetailDrawer({ user, month, api, dark, onClose }: {
       {error && <Alert type="error" showIcon message={zh ? inlineCopy["text_e43acadd"] : inlineCopy["Unable_to_load_traffic_Please_88ffc29f"]} />}
       <ChatTrafficPanel data={data} loading={loading} dark={dark} date={selected?.date} onDateChange={setSelectedDate} />
       <Typography.Title level={5}>{zh ? inlineCopy["text_12f7a82b"] : inlineCopy["Hourly_details_UTC8_450884e1"]}</Typography.Title>
-      <Table rowKey="time" size="small" dataSource={hours} loading={loading && !data}
+      <Table rowKey="time" size="small" dataSource={hours} loading={loading && !data} scroll={{ x: 450 }}
         pagination={false} columns={[
           { title: zh ? inlineCopy["text_8b6ff498"] : inlineCopy["Time_33b93476"], dataIndex: "time" },
           { title: zh ? inlineCopy["text_8cf5fe85"] : inlineCopy["Relay_traffic_250c5414"], dataIndex: "bytes", align: "right",

@@ -1,0 +1,61 @@
+.record-toolbar > div {
+  width: 100%;
+}
+
+.record-toolbar .toolbar-left > :is(.ant-input-affix-wrapper, .ant-select) {
+  flex: 1 0 max(9em, calc(50% - 4px));
+}
+
+.record-toolbar .toolbar-left > .ant-input-affix-wrapper:has(+ .ant-select) {
+  flex-basis: 100%;
+}
+
+.record-toolbar .ant-select:has(.ant-select-clear) .ant-select-arrow {
+  display: none;
+}
+
+.record-toolbar .ant-select .ant-select-clear {
+  display: grid;
+  place-items: center;
+  inset-inline-end: 0;
+  top: 0;
+  margin: 0;
+  width: 34px;
+  height: 100%;
+  font-size: 1em;
+  opacity: 1;
+  background: transparent;
+}
+
+.record-filter-actions {
+  flex: 1 0 100%;
+  display: flex;
+  gap: 8px;
+}
+
+.record-filter-actions .ant-btn {
+  flex: 1;
+}
+
+.record-toolbar > .toolbar-right .ant-btn-icon-only {
+  width: 40px;
+}
+
+.record-toolbar .ant-tag {
+  margin-inline-end: 0;
+}
+
+.record-toolbar .ant-btn[aria-expanded="true"] {
+  border-color: #3884ed;
+  color: #3884ed;
+}
+
+.record-toolbar .toolbar-right .ant-btn-primary {
+  margin-inline-start: auto;
+}
+
+.admin-record-menu .ant-dropdown-menu-item {
+  min-height: 42px;
+  max-width: min(400px, calc(100vw - 24px));
+  white-space: normal;
+}

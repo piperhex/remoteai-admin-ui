@@ -1,6 +1,6 @@
-import { Button, Input, Table, Tag, Typography } from "antd";
-import type { TableColumnsType } from "antd";
+import { Button, Input, Tag, Typography } from "antd";
 import { RefreshCw, Search } from "lucide-react";
+import { RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { hasTranslation } from "../i18n";
 import { useI18n } from "../i18n-context";
 import type { AuditLog, PageResult } from "../types";
@@ -21,12 +21,13 @@ export function AuditLogsPage({ logs, loading, search, onLoadLogs, onSearchChang
     return hasTranslation(key) ? t(key) : action;
   };
 
-  const columns: TableColumnsType<AuditLog> = [
+  const columns: RecordColumns<AuditLog> = [
     { title: t("audit.time"), dataIndex: "createdAt", width: 180, render: (value) => formatDate(value, language) },
     { title: t("audit.actor"), dataIndex: "actorEmail", width: 220 },
     {
       title: t("audit.action"),
       dataIndex: "action",
+      mobile: "heading",
       width: 150,
       render: (action: string) => <Tag color="geekblue">{actionLabel(action)}</Tag>,
     },
@@ -34,6 +35,7 @@ export function AuditLogsPage({ logs, loading, search, onLoadLogs, onSearchChang
     {
       title: t("audit.details"),
       dataIndex: "metadata",
+      mobile: "detail",
       render: (value: Record<string, unknown>) => (
         <Typography.Text code>{JSON.stringify(value ?? {})}</Typography.Text>
       ),
@@ -43,7 +45,7 @@ export function AuditLogsPage({ logs, loading, search, onLoadLogs, onSearchChang
   return (
     <>
       <h1 className="page-title">{t("audit.title")}</h1>
-      <div className="toolbar">
+      <div className="toolbar search-toolbar">
         <div className="toolbar-left">
           <Input
             allowClear
@@ -59,7 +61,7 @@ export function AuditLogsPage({ logs, loading, search, onLoadLogs, onSearchChang
         <Button icon={<RefreshCw size={15} />} onClick={() => onLoadLogs()}>{t("common.refresh")}</Button>
       </div>
       <div className="panel">
-        <Table
+        <RecordTable
           rowKey="id"
           loading={loading}
           columns={columns}

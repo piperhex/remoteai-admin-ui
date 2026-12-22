@@ -1,0 +1,173 @@
+.record-list {
+  scroll-margin-block-start: calc(76px + env(safe-area-inset-top));
+}
+
+.record-list .ant-table.ant-table-small .ant-table-tbody > tr.ant-table-row > td.ant-table-cell {
+  padding-block: 12px;
+  vertical-align: top;
+}
+
+.record-list .ant-table.ant-table-small .ant-table-tbody > tr.ant-table-row > td:not(
+  .ant-table-selection-column, .ant-table-row-expand-icon-cell
+) {
+  padding-inline: 12px;
+}
+
+.record-list .ant-table.ant-table-small .ant-table-tbody > tr.ant-table-row > td:is(
+  .ant-table-selection-column, .ant-table-row-expand-icon-cell
+) + td {
+  padding-inline-start: 4px;
+}
+
+.record-list .ant-table-row-expand-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.record-list .ant-table-selection-column .ant-checkbox-wrapper {
+  position: relative;
+}
+
+.record-list .ant-table-selection-column .ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled)::before {
+  position: absolute;
+  inset: -10px -8px;
+  content: "";
+}
+
+.record-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.record-card :is(.ant-space, .ant-space-item, .ant-typography, .record-badges > span) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.record-heading {
+  font-weight: 600;
+}
+
+.record-heading .record-preview {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.record-card[data-expanded="false"] .record-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.record-heading > .ant-space > .ant-space-item:has(> .ant-avatar) {
+  flex: none;
+}
+
+.record-list .ant-table-thead .ant-table-column-title {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  .record-list .ant-table-thead tr:has(th:nth-child(3)) .ant-table-column-sorters {
+    flex-direction: column;
+    text-align: center;
+    gap: 4px;
+  }
+}
+
+.record-heading .ant-typography-secondary {
+  font-size: 0.9em;
+  font-weight: 400;
+}
+
+.record-badges,
+.record-footer,
+.record-footer .ant-space {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.record-card .ant-tag {
+  max-width: 100%;
+  margin-inline-end: 0;
+  white-space: normal;
+}
+
+.record-card dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.record-card dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.record-card dt {
+  color: #64748b;
+  font-weight: normal;
+}
+
+.dark .record-card dt {
+  color: #9cabbf;
+}
+
+.record-card dd {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+
+.record-editor .record-card dl {
+  gap: 10px;
+}
+
+.record-editor .record-card dd:has(> .ant-input, > .ant-select) {
+  flex: 1 0 100%;
+}
+
+.record-editor .ant-input,
+.record-card .ant-input-number-input {
+  min-height: 38px;
+}
+
+.record-footer {
+  justify-content: flex-end;
+  border-top: 1px solid rgba(126, 144, 161, 0.16);
+  padding-top: 8px;
+}
+
+.record-footer:empty {
+  display: none;
+}
+
+.record-footer .ant-btn {
+  min-height: 38px;
+  height: auto;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.record-footer .ant-btn-icon-only {
+  width: 38px;
+}
+
+.record-footer > .ant-btn[aria-expanded] {
+  padding-inline: 4px;
+  margin-inline-end: auto;
+}
+
+.record-footer > [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}

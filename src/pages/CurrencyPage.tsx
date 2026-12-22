@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { App, Button, Card, Form, Input, Space, Table, Typography } from "antd";
+import { App, Button, Card, Form, Input, Space, Typography } from "antd";
 import { Plus, Trash2 } from "lucide-react";
+import { RecordTable } from "../components/records/RecordTable";
+import { usePhoneLayout } from "../hooks/useMediaQuery";
 import { useI18n } from "../i18n-context";
 import { formatDate } from "../utils/format";
 import type { CurrencyItem, CurrencyRate, CurrencySettings } from "../types";
@@ -19,6 +21,7 @@ const emptyItem: CurrencyItem = { code: "", name: "" };
 export function CurrencyPage({ settings, loading, saving, canManage, onRefresh, onSave }: CurrencyPageProps) {
   const { message } = App.useApp();
   const { language, t } = useI18n();
+  const phone = usePhoneLayout();
   const [apiKey, setApiKey] = useState("");
   const [clearApiKey, setClearApiKey] = useState(false);
   const [currencies, setCurrencies] = useState<CurrencyItem[]>(settings.currencies);
@@ -82,7 +85,7 @@ export function CurrencyPage({ settings, loading, saving, canManage, onRefresh, 
             label={t("currency.apiKey")}
             extra={settings.hasApiKey ? t("currency.apiKeyConfigured") : t("currency.apiKeyMissing")}
           >
-            <Space.Compact block>
+            <Space.Compact block direction={phone ? "vertical" : "horizontal"}>
               <Input.Password
                 value={apiKey}
                 disabled={!canManage}
@@ -104,7 +107,7 @@ export function CurrencyPage({ settings, loading, saving, canManage, onRefresh, 
       <Card
         title={t("currency.currenciesTitle")}
         extra={canManage && (
-          <Space>
+          <Space wrap>
             <Button loading={saving} type="primary" onClick={() => void save()}>{t("common.save")}</Button>
             <Button
               icon={<Plus size={15} />}
@@ -115,9 +118,11 @@ export function CurrencyPage({ settings, loading, saving, canManage, onRefresh, 
           </Space>
         )}
       >
-        <Table<CurrencyItem>
+        <RecordTable<CurrencyItem>
+          editable
           rowKey={(_, index) => `${index}`}
           dataSource={currencies}
+          scroll={{ x: 420 }}
           pagination={false}
           locale={{ emptyText: t("currency.empty") }}
           columns={[
@@ -125,6 +130,7 @@ export function CurrencyPage({ settings, loading, saving, canManage, onRefresh, 
               title: t("currency.code"),
               render: (_, item, index) => (
                 <Input
+                  aria-label={t("currency.code")}
                   value={item.code}
                   maxLength={3}
                   disabled={!canManage}
@@ -136,6 +142,7 @@ export function CurrencyPage({ settings, loading, saving, canManage, onRefresh, 
               title: t("currency.name"),
               render: (_, item, index) => (
                 <Input
+                  aria-label={t("currency.name")}
                   value={item.name}
                   maxLength={40}
                   disabled={!canManage}
@@ -145,6 +152,7 @@ export function CurrencyPage({ settings, loading, saving, canManage, onRefresh, 
             },
             {
               title: t("common.actions"),
+              key: "actions",
               width: 100,
               render: (_, _item, index) => canManage && (
                 <Button
@@ -168,9 +176,10 @@ export function CurrencyPage({ settings, loading, saving, canManage, onRefresh, 
           ? t("currency.cacheExpiresAt", { time: formatDate(settings.cacheExpiresAt, language) })
           : undefined}
       >
-        <Table<CurrencyRate>
+        <RecordTable<CurrencyRate>
           rowKey="code"
           dataSource={settings.cachedRates}
+          scroll={{ x: 460 }}
           pagination={false}
           locale={{ emptyText: t("currency.cacheEmpty") }}
           columns={[

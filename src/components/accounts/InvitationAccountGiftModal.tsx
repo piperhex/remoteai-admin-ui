@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { App as AntApp, Modal, Table, Tag, Typography } from "antd";
-import type { TableColumnsType } from "antd";
+import { App as AntApp, Modal, Tag, Typography } from "antd";
+import { RecordTable, type RecordColumns } from "../records/RecordTable";
 import { useI18n } from "../../i18n-context";
 import type { InvitationRegisteredUser, PageResult, SystemAccount } from "../../types";
 
@@ -61,11 +61,11 @@ export function InvitationAccountGiftModal({
     void loadAccounts(1, emptyAccounts.pageSize, "ascend");
   }, [user?.userId]);
 
-  const columns = useMemo<TableColumnsType<SystemAccount>>(() => [
+  const columns = useMemo<RecordColumns<SystemAccount>>(() => [
     { title: t("common.email"), dataIndex: "email" },
     {
       title: t("common.plan"),
-      dataIndex: "plan",
+      dataIndex: "plan", mobile: "badge",
       width: 120,
       render: (value) => <Tag>{value}</Tag>,
     },
@@ -119,7 +119,7 @@ export function InvitationAccountGiftModal({
       <Typography.Paragraph type="secondary">
         {t("invitations.giftAccountHint")}
       </Typography.Paragraph>
-      <Table
+      <RecordTable
         rowKey="id"
         size="small"
         loading={loading}

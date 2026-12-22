@@ -6,11 +6,9 @@ import {
   Input,
   Modal,
   Space,
-  Table,
   Tag,
   Typography,
 } from "antd";
-import type { TableColumnsType } from "antd";
 import {
   Download,
   Edit3,
@@ -19,6 +17,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
+import { RecordPreview, RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { useI18n } from "../i18n-context";
 import type {
   AdminSkillRow,
@@ -67,10 +66,11 @@ export function SkillsPage({
     });
   }, [editing, form]);
 
-  const columns: TableColumnsType<AdminSkillRow> = [
+  const columns: RecordColumns<AdminSkillRow> = [
     {
       title: t("skills.preview"),
       dataIndex: "hasPreview",
+      mobile: "detail",
       width: 92,
       align: "center",
       render: (hasPreview: boolean, row) => hasPreview ? (
@@ -86,7 +86,9 @@ export function SkillsPage({
     {
       title: t("skills.name"),
       dataIndex: "title",
+      mobile: "heading",
       width: 260,
+      renderCard: row => <RecordPreview title={row.title} text={row.description} />,
       render: (value: string, row) => (
         <Space direction="vertical" size={1} style={{ maxWidth: 240 }}>
           <Typography.Text strong ellipsis={{ tooltip: value }}>{value}</Typography.Text>
@@ -114,6 +116,7 @@ export function SkillsPage({
     {
       title: t("skills.version"),
       dataIndex: "version",
+      mobile: "badge",
       width: 110,
       render: (value: string) => <Tag color="green">v{value}</Tag>,
     },
@@ -130,7 +133,14 @@ export function SkillsPage({
     {
       title: t("skills.package"),
       dataIndex: "archiveSize",
+      mobile: "detail",
       width: 150,
+      renderCard: row => (
+        <Space direction="vertical" size={1}>
+          {row.archiveFileName}
+          <Typography.Text type="secondary">{formatBytes(row.archiveSize)}</Typography.Text>
+        </Space>
+      ),
       render: (value: number, row) => (
         <Space direction="vertical" size={1}>
           <Typography.Text ellipsis={{ tooltip: row.archiveFileName }} style={{ maxWidth: 130 }}>
@@ -143,6 +153,7 @@ export function SkillsPage({
     {
       title: t("skills.publishedAt"),
       dataIndex: "createdAt",
+      mobile: "detail",
       width: 180,
       render: (value: string) => formatDate(value, language),
     },
@@ -165,7 +176,7 @@ export function SkillsPage({
   return (
     <>
       <h1 className="page-title">{t("skills.title")}</h1>
-      <div className="toolbar">
+      <div className="toolbar search-toolbar">
         <div className="toolbar-left">
           <Input
             allowClear
@@ -187,7 +198,7 @@ export function SkillsPage({
         </Button>
       </div>
       <div className="panel">
-        <Table
+        <RecordTable
           rowKey="id"
           loading={loading}
           columns={columns}

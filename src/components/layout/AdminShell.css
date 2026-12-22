@@ -13,13 +13,38 @@
 }
 
 .admin-sider .brand-block {
-  flex-shrink: 0;
+  flex: none;
+  min-height: 58px;
+  padding: 0 18px;
 }
 
-.admin-sider:not(.ant-layout-sider-collapsed) > .ant-layout-sider-zero-width-trigger {
-  top: 9px;
-  inset-inline-end: 4px;
-  border-radius: 6px;
+.admin-sider .brand-copy {
+  min-width: 0;
+  gap: 3px;
+}
+
+.admin-sider .brand-copy span {
+  font-weight: normal;
+}
+
+.admin-nav-drawer.ant-drawer-content {
+  background-color: #001529;
+}
+
+.admin-nav-drawer .ant-drawer-header {
+  padding: env(safe-area-inset-top) 10px 0 0;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.admin-nav-drawer .ant-drawer-extra .ant-btn {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.admin-nav-drawer .ant-drawer-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
 }
 
 .admin-sider .ant-menu-root {
@@ -28,7 +53,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-width: thin;
+  --admin-scroll-muted: #9cabbf;
 }
 
 .admin-sider .ant-menu-root.ant-menu-inline :is(.ant-menu-item, .ant-menu-submenu-title) {
@@ -45,4 +70,79 @@
 
 .admin-sider .ant-menu-sub .ant-menu-item .ant-menu-title-content {
   padding-inline-start: 1em;
+}
+
+.admin-nav-drawer .ant-menu-root {
+  padding-block: 6px max(10px, env(safe-area-inset-bottom));
+}
+
+.admin-nav-drawer .ant-menu-root.ant-menu-inline :is(.ant-menu-item, .ant-menu-submenu-title) {
+  min-height: 44px;
+}
+
+.app-header .brand-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-header .brand-copy > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header .header-actions {
+  flex: none;
+}
+
+.admin-profile .ant-avatar {
+  flex: none;
+}
+
+.admin-profile .ant-typography {
+  max-width: 24vw;
+}
+
+@media (width < 992px) {
+  .admin-shell .app-header {
+    position: sticky;
+    background: #fff;
+    top: 0;
+    z-index: 10;
+    gap: 6px;
+    height: auto;
+    min-height: 56px;
+    padding: env(safe-area-inset-top) 10px 0 6px;
+  }
+
+  .dark .admin-shell .app-header {
+    background: #111827;
+  }
+
+  .app-header .brand-copy strong {
+    padding-block: 6px;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .app-header .header-actions {
+    gap: 4px;
+  }
+
+  .admin-header-menu .ant-dropdown-menu .ant-dropdown-menu-item {
+    min-height: 42px;
+    min-width: 128px;
+  }
+
+  .app-header .ant-btn,
+  .admin-nav-drawer .ant-drawer-extra .ant-btn {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+  }
+
+  .admin-shell .content-wrap {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
 }

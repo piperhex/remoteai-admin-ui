@@ -26,7 +26,7 @@ export function ProviderMarketBatchActions({ items, busy, canManage, canReview, 
   const open = (next: BatchAction) => { setReason(''); setAction(next); };
   if (!canManage && !canReview) return null;
   return <>
-    <div className="pm-admin-batch">
+    <div className="pm-admin-batch" data-empty={!items.length}>
       <Space wrap><strong>{t('market.selectedCount', { count: items.length })}</strong>
         {canReview && <><Button disabled={busy || !canBatchReview} onClick={() => open('approved')}>
           {t('market.batchApprove')}</Button>

@@ -1,10 +1,11 @@
 import type { Key } from 'react';
 import { useRef, useState } from 'react';
-import { Button, InputNumber, Popconfirm, Space, Table, Tag } from 'antd';
-import type { TableColumnsType } from 'antd';
+import { Button, InputNumber, Popconfirm, Space, Tag } from 'antd';
+import { RecordTable, type RecordColumns } from '../components/records/RecordTable';
 import type { MarketItem, MarketPage } from '@remoteai/shared/provider-market/types';
 import type { MarketText } from '@remoteai/shared/provider-market/i18n';
 import { MarketBadgeTag, MarketStatus } from '@remoteai/shared/provider-market/MarketStatus';
+import { useDesktopLayout } from '../hooks/useMediaQuery';
 import { ProviderMarketBadgeEditor } from './ProviderMarketBadgeEditor';
 
 export type MarketMutation = (path: string, method: string, body: unknown) => Promise<boolean>;
@@ -67,16 +68,17 @@ function RowActions({ item, props }: { item: MarketItem; props: Props }) {
 }
 
 export function ProviderMarketTable(props: Props) {
+  const desktop = useDesktopLayout();
   const { t, data, page, pageSize, loading, busy, canManage, canReview, canOrder, selectedKeys } = props;
-  const columns: TableColumnsType<MarketItem> = [
+  const columns: RecordColumns<MarketItem> = [
     { title: t('market.name'), key: 'name', width: '26%', render: (_, item) =>
       <div className="pm-admin-name"><Button type="link" disabled={busy} onClick={() => props.onView(item)}>
         {item.name}</Button><MarketBadgeTag badge={item.marketingBadge} />
         <span className="pm-admin-address">{item.baseUrl}</span></div> },
-    { title: t('market.source'), key: 'source', width: '12%', render: (_, item) =>
+    { title: t('market.source'), key: 'source', mobile: 'badge', width: '12%', render: (_, item) =>
       <Tag color={item.official ? 'blue' : undefined}>
         {t(item.official ? 'market.official' : 'market.community')}</Tag> },
-    { title: t('market.reviewFilter'), key: 'status', width: '12%',
+    { title: t('market.reviewFilter'), key: 'status', mobile: 'badge', width: '12%',
       render: (_, item) => <MarketStatus item={item} t={t} /> },
     { title: t('market.userCount'), dataIndex: 'userCount', width: '9%', align: 'right' },
     { title: t('market.displayOrder'), key: 'order', width: '15%', render: (_, item) => canOrder
@@ -86,9 +88,9 @@ export function ProviderMarketTable(props: Props) {
     { title: t('market.actions'), key: 'actions', width: '26%',
       render: (_, item) => <RowActions item={item} props={props} /> },
   ];
-  return <Table<MarketItem> className="pm-admin-table" rowKey="id" columns={columns}
+  return <RecordTable<MarketItem> className="pm-admin-table" rowKey="id" columns={columns}
     dataSource={data.items} loading={loading} tableLayout="fixed"
-    size="middle" scroll={{ y: '100%' }} locale={{ emptyText: t('market.empty') }}
+    size="middle" scroll={desktop ? { y: '100%' } : { x: 900 }} locale={{ emptyText: t('market.empty') }}
     rowSelection={canManage || canReview ? { columnWidth: 40,
       selectedRowKeys: selectedKeys, onChange: props.onSelection,
       getTitleCheckboxProps: () => ({ 'aria-label': t('market.selectPage'), disabled: busy || loading }),

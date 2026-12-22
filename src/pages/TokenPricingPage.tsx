@@ -77,7 +77,7 @@ export function TokenPricingPage({ api, canManage }: Props) {
     </div>
     <Card loading={loading}>
       <TokenPricingTable rows={rows} onChange={setRows} disabled={!canManage || saving || !document} zh={zh} />
-      <Space style={{ marginTop: 16 }}>
+      <Space wrap className="pricing-actions" style={{ marginTop: 16 }}>
         {!document && <Button onClick={() => setAttempt((value) => value + 1)}>
           {zh ? inlineCopy["text_7bdd5ce1"] : inlineCopy["Reload_bdc090ec"]}</Button>}
         {canManage && <Button icon={<Plus size={16} />} disabled={!document || saving} onClick={add}>

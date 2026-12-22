@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Button, Form, Input, Modal, Select, Space, Table, Tag, Typography } from "antd";
-import type { TableColumnsType } from "antd";
+import { Button, Form, Input, Modal, Select, Space, Tag, Typography } from "antd";
 import { Edit3, RefreshCw, Search, Trash2 } from "lucide-react";
+import { RecordPreview, RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { useI18n } from "../i18n-context";
 import type { AdminPromptPluginRow, AdminPromptPluginUpdate, PageResult } from "../types";
 import { formatDate } from "../utils/format";
@@ -42,11 +42,12 @@ export function PromptPluginsPage({
     });
   }, [editing, form]);
 
-  const columns: TableColumnsType<AdminPromptPluginRow> = [
+  const columns: RecordColumns<AdminPromptPluginRow> = [
     {
       title: t("promptPlugins.name"),
       dataIndex: "name",
       width: 220,
+      renderCard: row => <RecordPreview title={row.name} text={row.text} />,
       render: (value: string, row) => (
         <Space direction="vertical" size={1} style={{ maxWidth: 200 }}>
           <Typography.Text strong ellipsis={{ tooltip: value }}>{value}</Typography.Text>
@@ -57,6 +58,7 @@ export function PromptPluginsPage({
     {
       title: t("promptPlugins.type"),
       dataIndex: "type",
+      mobile: "badge",
       width: 110,
       render: (value: AdminPromptPluginRow["type"]) => (
         <Tag color={value === "injection" ? "blue" : "orange"}>{t(`promptPlugins.type.${value}`)}</Tag>
@@ -65,6 +67,7 @@ export function PromptPluginsPage({
     {
       title: t("promptPlugins.version"),
       dataIndex: "version",
+      mobile: "badge",
       width: 110,
       render: (value: string) => <Tag color="green">v{value}</Tag>,
     },
@@ -83,6 +86,7 @@ export function PromptPluginsPage({
     {
       title: t("promptPlugins.publishedAt"),
       dataIndex: "createdAt",
+      mobile: "detail",
       width: 180,
       render: (value: string) => formatDate(value, language),
     },
@@ -105,7 +109,7 @@ export function PromptPluginsPage({
   return (
     <>
       <h1 className="page-title">{t("promptPlugins.title")}</h1>
-      <div className="toolbar">
+      <div className="toolbar search-toolbar">
         <div className="toolbar-left">
           <Input allowClear value={search} prefix={<Search size={15} />}
             placeholder={t("promptPlugins.searchPlaceholder")} style={{ width: 320 }}
@@ -118,7 +122,7 @@ export function PromptPluginsPage({
         <Button icon={<RefreshCw size={15} />} onClick={() => void onLoad()}>{t("common.refresh")}</Button>
       </div>
       <div className="panel">
-        <Table rowKey="id" loading={loading} columns={columns} dataSource={plugins.items}
+        <RecordTable rowKey="id" loading={loading} columns={columns} dataSource={plugins.items}
           pagination={{
             current: plugins.page,
             pageSize: plugins.pageSize,

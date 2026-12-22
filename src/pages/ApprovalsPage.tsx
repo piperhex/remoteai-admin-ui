@@ -1,6 +1,7 @@
-import { Button, Space, Table, Tag } from "antd";
-import type { TableColumnsType } from "antd";
+import { Button, Space, Tag } from "antd";
 import { CheckCircle, Plus, RefreshCw, XCircle } from "lucide-react";
+import { translateMessage } from "@remoteai/shared/localization/messages";
+import { RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { useI18n } from "../i18n-context";
 import type { ApprovalRequest, PageResult, Profile } from "../types";
 import { formatDate } from "../utils/format";
@@ -27,12 +28,13 @@ export function ApprovalsPage({
   canManage,
 }: ApprovalsPageProps) {
   const { language, t } = useI18n();
-  const columns: TableColumnsType<ApprovalRequest> = [
+  const columns: RecordColumns<ApprovalRequest> = [
     { title: t("approvals.targetUser"), dataIndex: "targetEmail" },
     { title: t("approvals.requester"), dataIndex: "requestedByEmail", width: 220 },
     {
       title: t("common.status"),
       dataIndex: "status",
+      mobile: "badge",
       width: 110,
       render: (status: ApprovalRequest["status"]) => {
         const color = status === "approved" ? "green" : status === "rejected" ? "red" : "blue";
@@ -48,12 +50,14 @@ export function ApprovalsPage({
     { title: t("common.createdAt"), dataIndex: "createdAt", width: 180, render: (value) => formatDate(value, language) },
     {
       title: t("common.actions"),
+      key: "actions",
       width: 130,
       render: (_, row) => row.status === "pending" ? (
         <Space>
           <Button
             className="icon-button"
             icon={<CheckCircle size={15} />}
+            aria-label={translateMessage(language, "client.configLabels.allow")}
             disabled={!canManage || row.requestedByEmail === profile?.email}
             onClick={() => onReviewApproval(row, "approved")}
           />
@@ -61,6 +65,7 @@ export function ApprovalsPage({
             danger
             className="icon-button"
             icon={<XCircle size={15} />}
+            aria-label={translateMessage(language, "client.chat.deny")}
             disabled={!canManage || row.requestedByEmail === profile?.email}
             onClick={() => onReviewApproval(row, "rejected")}
           />
@@ -84,7 +89,7 @@ export function ApprovalsPage({
         </div>
       </div>
       <div className="panel">
-        <Table
+        <RecordTable
           rowKey="id"
           loading={loading}
           columns={columns}

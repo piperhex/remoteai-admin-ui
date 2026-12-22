@@ -1,6 +1,6 @@
-import { Button, Space, Table, Tabs, Tag, Tooltip, Typography } from "antd";
-import type { TableColumnsType } from "antd";
+import { Button, Space, Tabs, Tag, Tooltip, Typography } from "antd";
 import { Edit3, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { useI18n } from "../i18n-context";
 import { localizePermission } from "../permission-localization";
 import type { PermissionDefinition, RbacRole } from "../types";
@@ -35,10 +35,11 @@ export function RolesPage({
   const { language, t } = useI18n();
   const canEditRole = (role: RbacRole) => !role.system || role.code === "user";
   const localizedPermissions = permissions.map((permission) => localizePermission(permission, language));
-  const columns: TableColumnsType<RbacRole> = [
+  const columns: RecordColumns<RbacRole> = [
     {
       title: t("roles.name"),
       dataIndex: "name",
+      mobile: "heading",
       render: (name: string, role) => (
         <Space>
           <ShieldCheck size={18} />
@@ -52,11 +53,13 @@ export function RolesPage({
     {
       title: t("roles.descriptionField"),
       dataIndex: "description",
+      mobile: "detail",
       render: (value: string) => value || "-",
     },
     {
       title: t("common.status"),
       dataIndex: "system",
+      mobile: "badge",
       width: 120,
       render: (system: boolean) => (
         <Tag color={system ? "blue" : "default"}>{t(system ? "roles.system" : "roles.custom")}</Tag>
@@ -76,12 +79,14 @@ export function RolesPage({
     },
     {
       title: t("common.actions"),
+      key: "actions",
       width: 120,
       render: (_, role) => (
         <Space>
           <Tooltip title={canEditRole(role) ? t("common.edit") : t("roles.adminRoleHint")}>
             <Button
               className="icon-button"
+              aria-label={t("common.edit")}
               icon={<Edit3 size={15} />}
               disabled={!canManage || !canEditRole(role)}
               onClick={() => onEdit(role)}
@@ -91,6 +96,7 @@ export function RolesPage({
             <Button
               danger
               className="icon-button"
+              aria-label={t("common.delete")}
               icon={<Trash2 size={15} />}
               disabled={!canManage || role.system || role.userCount > 0}
               onClick={() => onDelete(role)}
@@ -100,16 +106,18 @@ export function RolesPage({
       ),
     },
   ];
-  const permissionColumns: TableColumnsType<PermissionDefinition> = [
+  const permissionColumns: RecordColumns<PermissionDefinition> = [
     {
       title: t("roles.permissionGroup"),
       dataIndex: "group",
+      mobile: "badge",
       width: 170,
       render: (group: string) => <Tag color="geekblue">{group}</Tag>,
     },
     {
       title: t("common.name"),
       dataIndex: "name",
+      mobile: "heading",
       width: 220,
       render: (name: string) => <Typography.Text strong>{name}</Typography.Text>,
     },
@@ -122,11 +130,13 @@ export function RolesPage({
     {
       title: t("roles.descriptionField"),
       dataIndex: "description",
+      mobile: "detail",
       render: (description: string) => description || "-",
     },
     {
       title: t("common.status"),
       dataIndex: "system",
+      mobile: "badge",
       width: 120,
       render: (system: boolean) => (
         <Tag color={system ? "blue" : "default"}>{t(system ? "roles.system" : "roles.custom")}</Tag>
@@ -134,11 +144,13 @@ export function RolesPage({
     },
     {
       title: t("common.actions"),
+      key: "actions",
       width: 80,
       render: (_, permission) => (
         <Tooltip title={permission.system ? t("roles.systemPermissionHint") : t("common.edit")}>
           <Button
             className="icon-button"
+            aria-label={t("common.edit")}
             icon={<Edit3 size={15} />}
             disabled={!canManagePermissions || permission.system}
             onClick={() => onEditPermission(permission)}
@@ -169,7 +181,8 @@ export function RolesPage({
                   </div>
                 </div>
                 <div className="panel">
-                  <Table rowKey="code" loading={loading} columns={columns} dataSource={roles} pagination={false} />
+                  <RecordTable rowKey="code" loading={loading} columns={columns} dataSource={roles}
+                    pagination={false} scroll={{ x: 920 }} />
                 </div>
               </>
             ),
@@ -191,7 +204,7 @@ export function RolesPage({
                   </div>
                 </div>
                 <div className="panel">
-                  <Table
+                  <RecordTable
                     rowKey="code"
                     loading={loading}
                     columns={permissionColumns}

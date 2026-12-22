@@ -20,22 +20,23 @@ export function DeviceSettings({ profile, mode, update }: {
       <Input.TextArea id={prefix} autoSize={{ minRows: 2 }} maxLength={1024} value={profile[mode]}
         onChange={event => update({ [mode]: event.target.value })} />
     </Form.Item>
-    <Row gutter={16}>
+    <Row gutter={{ xs: 0, sm: 16 }}>
       <Col xs={24} md={8}><Form.Item label={t('browserAgents.platform')} htmlFor={prefix + '-platform'}>
         <Input id={prefix + '-platform'} value={device.platform} maxLength={80} placeholder={inherit}
           onChange={event => change({ platform: event.target.value || undefined })} />
       </Form.Item></Col>
-      <Col xs={12} md={8}><Form.Item label={t('browserAgents.cores')} htmlFor={prefix + '-cores'}>
+      <Col xs={24} sm={12} md={8}><Form.Item label={t('browserAgents.cores')} htmlFor={prefix + '-cores'}>
         <InputNumber id={prefix + '-cores'} value={device.hardwareConcurrency} min={1} max={256} precision={0}
           placeholder={inherit} style={{ width: '100%' }} onChange={value => change({ hardwareConcurrency: value ?? undefined })} />
       </Form.Item></Col>
-      <Col xs={12} md={8}><Form.Item label={t('browserAgents.touch')} htmlFor={prefix + '-touch'}>
+      <Col xs={24} sm={12} md={8}><Form.Item label={t('browserAgents.touch')} htmlFor={prefix + '-touch'}>
         <Select id={prefix + '-touch'} value={device.touch === undefined ? 'auto' : String(device.touch)}
+          classNames={{ root: 'profile-select', popup: { root: 'profile-select-options' } }}
           options={[{ value: 'auto', label: inherit }, { value: 'true', label: t('common.enabled') },
             { value: 'false', label: t('common.disabled') }]}
           onChange={value => change({ touch: value === 'auto' ? undefined : value === 'true' })} />
       </Form.Item></Col>
-      {(['width', 'height', 'dpr'] as const).map(key => <Col key={key} xs={12} md={8}>
+      {(['width', 'height', 'dpr'] as const).map(key => <Col key={key} xs={24} sm={12} md={8}>
         <Form.Item label={t(`browserAgents.${key}`)} htmlFor={prefix + '-' + key}>
           <InputNumber id={prefix + '-' + key} style={{ width: '100%' }} value={device.viewport?.[key]}
             placeholder={inherit} min={key === 'dpr' ? 0.25 : 1} max={key === 'dpr' ? 8 : 16384}

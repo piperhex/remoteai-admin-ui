@@ -1,7 +1,11 @@
 import { useState } from "react";
-import { Avatar, Badge, Button, Input, Select, Space, Table, Tag, Tooltip, Typography } from "antd";
-import type { TableColumnsType, TablePaginationConfig } from "antd";
-import { Database, Edit3, KeyRound, Link2, MessagesSquare, Plus, RefreshCw, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { Avatar, Badge, Button, Input, Select, Space, Tag, Typography } from "antd";
+import type { TablePaginationConfig } from "antd";
+import { Database, Edit3, KeyRound, Link2, MessagesSquare, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { usePhoneLayout } from "../hooks/useMediaQuery";
+import { RecordToolbar } from "../components/records/RecordToolbar";
+import { RecordActions } from "../components/records/RecordActions";
+import { RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { LoungeUserModal, type LoungeAdminApi } from './LoungeUserModal';
 import { LoungePresence } from './LoungePresence';
 import { translateMessage } from '@remoteai/shared/localization/messages';
@@ -54,14 +58,16 @@ export function UsersPage({
   onResetPassword,
 }: UsersPageProps) {
   const { language, t } = useI18n();
+  const phone = usePhoneLayout();
   const [selectedUserIds, setSelectedUserIds] = useState<React.Key[]>([]);
+  const selectedUsers = users.items.filter(user => selectedUserIds.includes(user.id));
   const [loungeUser, setLoungeUser] = useState<UserRow>();
   const activeVisibleUsers = users.items.filter((item) => !item.disabled).length;
   const adminVisibleUsers = users.items.filter((item) => item.role === "admin").length;
   const roleName = (code: string) => roles.find((role) => role.code === code)?.name ?? labelForRole(code, t);
   const canOpenSyncedData = canManage || canBindOfficialAccounts;
 
-  const columns: TableColumnsType<UserRow> = [
+  const columns: RecordColumns<UserRow> = [
     {
       title: t("common.email"),
       dataIndex: "email",
@@ -78,68 +84,44 @@ export function UsersPage({
     {
       title: t("common.role"),
       dataIndex: "role",
+      mobile: "badge",
       width: 110,
       render: (role: Role) => <Tag color={role === "admin" ? "blue" : "default"}>{roleName(role)}</Tag>,
     },
     {
       title: t("common.status"),
       dataIndex: "disabled",
+      mobile: "badge",
       width: 100,
       render: (disabled: boolean) => (
         <Badge status={disabled ? "default" : "success"} text={disabled ? t("common.disabled") : t("common.enabled")} />
       ),
     },
-    { title: t("users.lastLogin"), dataIndex: "lastLoginAt", width: 180, render: (value) => formatDate(value, language) },
-    { title: t("common.createdAt"), dataIndex: "createdAt", width: 180, render: (value) => formatDate(value, language) },
+    { title: t("users.lastLogin"), dataIndex: "lastLoginAt", mobile: "detail",
+      width: 180, render: (value) => formatDate(value, language) },
+    { title: t("common.createdAt"), dataIndex: "createdAt", mobile: "detail",
+      width: 180, render: (value) => formatDate(value, language) },
     {
       title: t("common.actions"),
       key: "actions",
       width: 350,
       render: (_, row) => (
-        <div className="table-actions">
-          {canManage && <Tooltip styles={{ root: { maxWidth: 400 } }}
-            title={translateMessage(language, 'client.lounge.adminSettings')}>
-            <Button className="icon-button" icon={<MessagesSquare size={15} />}
-              aria-label={translateMessage(language, 'client.lounge.adminSettings')}
-              onClick={() => setLoungeUser(row)} />
-          </Tooltip>}
-          {canOpenSyncedData && (
-            <Tooltip title={t("users.syncAccounts")}>
-              <Button className="icon-button" icon={<Database size={15} />} onClick={() => onOpenAccounts(row)} />
-            </Tooltip>
-          )}
-          <Tooltip title={t("users.bindOfficialAccount")}>
-            <Button
-              className="icon-button"
-              icon={<Link2 size={15} />}
-              disabled={!canBindOfficialAccounts}
-              onClick={() => onBindPoolAccounts([row])}
-            />
-          </Tooltip>
-          <Tooltip title={t("common.edit")}>
-            <Button disabled={!canManage} className="icon-button" icon={<Edit3 size={15} />} onClick={() => onEditUser(row)} />
-          </Tooltip>
-          <Tooltip title={t("users.resetPassword")}>
-            <Button disabled={!canManage} className="icon-button" icon={<KeyRound size={15} />} onClick={() => onResetPassword(row)} />
-          </Tooltip>
-          <Tooltip title={t("users.requestApproval")}>
-            <Button
-              className="icon-button"
-              icon={<ShieldCheck size={15} />}
-              disabled={!canManageApprovals || row.role === "admin"}
-              onClick={() => onRequestApproval(row)}
-            />
-          </Tooltip>
-          <Tooltip title={t("common.delete")}>
-            <Button
-              danger
-              className="icon-button"
-              icon={<Trash2 size={15} />}
-              disabled={!canManage || row.id === profile?.id}
-              onClick={() => onDeleteUser(row)}
-            />
-          </Tooltip>
-        </div>
+        <RecordActions phone={phone} items={[
+          { key: "lounge", label: translateMessage(language, "client.lounge.adminSettings"),
+            icon: <MessagesSquare size={15} />, hidden: !canManage, onClick: () => setLoungeUser(row) },
+          { key: "accounts", label: t("users.syncAccounts"), icon: <Database size={15} />,
+            hidden: !canOpenSyncedData, onClick: () => onOpenAccounts(row) },
+          { key: "bind", label: t("users.bindOfficialAccount"), icon: <Link2 size={15} />,
+            disabled: !canBindOfficialAccounts, onClick: () => onBindPoolAccounts([row]) },
+          { key: "edit", label: t("common.edit"), icon: <Edit3 size={15} />,
+            disabled: !canManage, onClick: () => onEditUser(row) },
+          { key: "password", label: t("users.resetPassword"), icon: <KeyRound size={15} />,
+            disabled: !canManage, onClick: () => onResetPassword(row) },
+          { key: "approval", label: t("users.requestApproval"), icon: <ShieldCheck size={15} />,
+            disabled: !canManageApprovals || row.role === "admin", onClick: () => onRequestApproval(row) },
+          { key: "delete", label: t("common.delete"), danger: true, icon: <Trash2 size={15} />,
+            disabled: !canManage || row.id === profile?.id, onClick: () => onDeleteUser(row) },
+        ]} />
       ),
     },
   ];
@@ -156,19 +138,21 @@ export function UsersPage({
         <div className="metric"><span>{t("users.adminCurrentPage")}</span><strong>{adminVisibleUsers}</strong></div>
         <div className="metric"><span>{t("users.pendingApprovals")}</span><strong>{pendingApprovalCount}</strong></div>
       </div>
-      <div className="toolbar">
-        <div className="toolbar-left">
+      <RecordToolbar onSearch={() => onLoadUsers(1)} onRefresh={() => onLoadUsers()} onReset={() => onFiltersChange({})}
+        searchLabel={t("common.filter")} filterCount={Object.values(filters).filter(Boolean).length}
+        filters={<>
           <Input
             allowClear
             prefix={<Search size={15} />}
+            aria-label={t("users.searchEmail")}
             placeholder={t("users.searchEmail")}
             value={filters.search}
             onChange={(event) => onFiltersChange({ ...filters, search: event.target.value })}
-            onPressEnter={() => onLoadUsers(1)}
             style={{ width: 240 }}
           />
           <Select
             allowClear
+            aria-label={t("common.role")}
             placeholder={t("common.role")}
             value={filters.role}
             onChange={(role) => onFiltersChange({ ...filters, role })}
@@ -177,32 +161,29 @@ export function UsersPage({
           />
           <Select
             allowClear
+            aria-label={t("common.status")}
             placeholder={t("common.status")}
             value={filters.status}
             onChange={(status) => onFiltersChange({ ...filters, status })}
             options={[{ label: t("common.enabled"), value: "active" }, { label: t("common.disabled"), value: "disabled" }]}
             style={{ width: 130 }}
           />
-          <Button icon={<Search size={15} />} onClick={() => onLoadUsers(1)}>{t("common.filter")}</Button>
-        </div>
-        <div className="toolbar-right">
-          <Button icon={<RefreshCw size={15} />} onClick={() => onLoadUsers()}>{t("common.refresh")}</Button>
+        </>}>
+        {(!phone || selectedUsers.length > 0) && (
           <Button
             icon={<Link2 size={15} />}
-            disabled={!canBindOfficialAccounts || !selectedUserIds.length}
-            onClick={() => onBindPoolAccounts(
-              users.items.filter((user) => selectedUserIds.includes(user.id)),
-            )}
+            disabled={!canBindOfficialAccounts || !selectedUsers.length}
+            onClick={() => onBindPoolAccounts(selectedUsers)}
           >
-            {t("users.batchBindAccounts", { count: selectedUserIds.length })}
+            {t("users.batchBindAccounts", { count: selectedUsers.length })}
           </Button>
-          {canManage && (
-            <Button type="primary" icon={<Plus size={15} />} onClick={onCreateUser}>{t("users.create")}</Button>
-          )}
-        </div>
-      </div>
+        )}
+        {canManage && (
+          <Button type="primary" icon={<Plus size={15} />} onClick={onCreateUser}>{t("users.create")}</Button>
+        )}
+      </RecordToolbar>
       <div className="panel">
-        <Table
+        <RecordTable
           rowKey="id"
           loading={loading}
           columns={columns}

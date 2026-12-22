@@ -11,14 +11,14 @@ import {
   Select,
   Space,
   Switch,
-  Table,
   Tabs,
   Tag,
   Typography,
 } from "antd";
-import type { TableColumnsType } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { Pencil, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
+import { RecordTable, type RecordColumns } from "../components/records/RecordTable";
+import { usePhoneLayout } from "../hooks/useMediaQuery";
 import { useI18n } from "../i18n-context";
 import type {
   AnnouncementClick,
@@ -153,6 +153,7 @@ export function AnnouncementPage({
 }: AnnouncementPageProps) {
   const { message } = App.useApp();
   const { language, t } = useI18n();
+  const phone = usePhoneLayout();
   const [contentZh, setContentZh] = useState(announcement.contentZh);
   const [contentEn, setContentEn] = useState(announcement.contentEn);
   const [link, setLink] = useState(announcement.link);
@@ -198,7 +199,7 @@ export function AnnouncementPage({
     value: platform,
     label: t(`telemetry.platform.${platform}`),
   }));
-  const clickColumns: TableColumnsType<AnnouncementClick> = [
+  const clickColumns: RecordColumns<AnnouncementClick> = [
     {
       title: t("announcement.clickTime"),
       dataIndex: "createdAt",
@@ -208,12 +209,14 @@ export function AnnouncementPage({
     {
       title: t("announcement.clickEmail"),
       dataIndex: "email",
+      mobile: "heading",
       width: 240,
       render: (value?: string | null) => value || t("announcement.clickAnonymous"),
     },
     {
       title: t("announcement.clickPlatform"),
       dataIndex: "platform",
+      mobile: "badge",
       width: 130,
       render: (platform: TelemetryPlatform) => (
         <Tag color={platformColors[platform]}>{t(`telemetry.platform.${platform}`)}</Tag>
@@ -222,10 +225,11 @@ export function AnnouncementPage({
     {
       title: t("announcement.clickDeviceId"),
       dataIndex: "deviceId",
+      mobile: "detail",
       render: (value: string) => <Typography.Text code copyable>{value}</Typography.Text>,
     },
   ];
-  const notificationColumns: TableColumnsType<AppNotification> = [
+  const notificationColumns: RecordColumns<AppNotification> = [
     {
       title: t("notification.titleColumn"),
       key: "title",
@@ -240,6 +244,7 @@ export function AnnouncementPage({
     {
       title: t("notification.status"),
       dataIndex: "enabled",
+      mobile: "badge",
       width: 100,
       render: (value: boolean) => (
         <Tag color={value ? "green" : "default"}>
@@ -290,13 +295,14 @@ export function AnnouncementPage({
             disabled={!canManage}
             onConfirm={() => onDeleteNotification(row.id)}
           >
-            <Button size="small" danger icon={<Trash2 size={14} />} disabled={!canManage} />
+            <Button size="small" danger icon={<Trash2 size={14} />} aria-label={t("common.delete")}
+              disabled={!canManage} />
           </Popconfirm>
         </Space>
       ),
     },
   ];
-  const faqColumns: TableColumnsType<AppFaq> = [
+  const faqColumns: RecordColumns<AppFaq> = [
     {
       title: t("faq.questionColumn"),
       key: "question",
@@ -310,6 +316,7 @@ export function AnnouncementPage({
     {
       title: t("faq.status"),
       dataIndex: "enabled",
+      mobile: "badge",
       width: 100,
       render: (value: boolean) => (
         <Tag color={value ? "green" : "default"}>
@@ -349,7 +356,8 @@ export function AnnouncementPage({
             disabled={!canManage}
             onConfirm={() => onDeleteFaq(row.id)}
           >
-            <Button size="small" danger icon={<Trash2 size={14} />} disabled={!canManage} />
+            <Button size="small" danger icon={<Trash2 size={14} />} aria-label={t("common.delete")}
+              disabled={!canManage} />
           </Popconfirm>
         </Space>
       ),
@@ -460,7 +468,7 @@ export function AnnouncementPage({
                   </div>
                 </div>
                 <div className="panel telemetry-panel">
-                  <Table
+                  <RecordTable
                     rowKey="id"
                     loading={notificationsLoading || notificationSaving}
                     columns={notificationColumns}
@@ -508,7 +516,7 @@ export function AnnouncementPage({
                   </div>
                 </div>
                 <div className="panel telemetry-panel">
-                  <Table
+                  <RecordTable
                     rowKey="id"
                     loading={faqsLoading || faqSaving}
                     columns={faqColumns}
@@ -671,7 +679,7 @@ export function AnnouncementPage({
                       {t("announcement.clickRecordsTotal", { count: clicks.total })}
                     </Typography.Text>
                   </div>
-                  <Table
+                  <RecordTable
                     rowKey="id"
                     loading={clickOverviewLoading || clicksLoading}
                     columns={clickColumns}
@@ -757,8 +765,10 @@ export function AnnouncementPage({
             name="publishedAt"
             label={t("notification.publishedAt")}
             rules={[{ required: true }]}
+            getValueProps={phone ? (date?: Dayjs) => ({ value: date?.format("YYYY-MM-DDTHH:mm:ss") ?? "" }) : undefined}
+            normalize={phone ? (value: string) => value ? dayjs(value) : null : undefined}
           >
-            <DatePicker showTime style={{ width: "100%" }} />
+            {phone ? <Input type="datetime-local" step={1} /> : <DatePicker showTime style={{ width: "100%" }} />}
           </Form.Item>
           <Form.Item
             name="link"

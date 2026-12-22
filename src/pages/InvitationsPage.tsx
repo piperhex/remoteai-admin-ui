@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { App as AntApp, Badge, Button, Modal, Space, Table, Tag, Tooltip, Typography } from "antd";
-import type { TableColumnsType } from "antd";
+import { App as AntApp, Badge, Button, Modal, Space, Tag, Tooltip, Typography } from "antd";
 import { ClipboardCopy, Eye, Gift, Plus, RefreshCw, XCircle } from "lucide-react";
+import { RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { InvitationAccountGiftModal } from "../components/accounts/InvitationAccountGiftModal";
 import { labelForRole } from "../i18n";
 import { useI18n } from "../i18n-context";
@@ -97,11 +97,12 @@ export function InvitationsPage({
     }
   }
 
-  const registeredUserColumns: TableColumnsType<InvitationRegisteredUser> = [
+  const registeredUserColumns: RecordColumns<InvitationRegisteredUser> = [
     { title: t("common.email"), dataIndex: "email" },
     {
       title: t("common.role"),
       dataIndex: "role",
+      mobile: "badge",
       width: 140,
       render: (role: Role) => (
         <Tag>{roles.find((item) => item.code === role)?.name ?? labelForRole(role, t)}</Tag>
@@ -129,7 +130,7 @@ export function InvitationsPage({
         <Tooltip title={t("invitations.giftAccount")}>
           <Button
             size="small"
-            icon={<Gift size={14} />}
+            icon={<Gift size={14} />} aria-label={t("invitations.giftAccount")}
             disabled={!user.userId}
             onClick={() => setGiftUser(user)}
           >
@@ -140,7 +141,7 @@ export function InvitationsPage({
     }] : []),
   ];
 
-  const columns: TableColumnsType<Invitation> = [
+  const columns: RecordColumns<Invitation> = [
     {
       title: t("common.email"),
       dataIndex: "email",
@@ -149,12 +150,13 @@ export function InvitationsPage({
     {
       title: t("common.role"),
       dataIndex: "role",
+      mobile: "badge",
       width: 120,
       render: (role: Role) => (
         <Tag>{roles.find((item) => item.code === role)?.name ?? labelForRole(role, t)}</Tag>
       ),
     },
-    { title: t("invitations.creator"), dataIndex: "createdByEmail", width: 220 },
+    { title: t("invitations.creator"), dataIndex: "createdByEmail", mobile: "detail", width: 220 },
     {
       title: t("invitations.uses"),
       key: "uses",
@@ -170,6 +172,7 @@ export function InvitationsPage({
     {
       title: t("common.status"),
       key: "status",
+      mobile: "badge",
       width: 110,
       render: (_, row) => {
         if (row.revokedAt) return <Tag>{t("invitations.status.revoked")}</Tag>;
@@ -195,6 +198,7 @@ export function InvitationsPage({
               size="small"
               className="icon-button"
               icon={<ClipboardCopy size={15} />}
+              aria-label={t("invitations.copyLink")}
               loading={copyingInvitationId === row.id}
               disabled={!canManage || Boolean(
                 row.revokedAt
@@ -209,6 +213,7 @@ export function InvitationsPage({
             size="small"
             className="icon-button"
             icon={<XCircle size={15} />}
+            aria-label={t("audit.action.invitation.revoke")}
             disabled={!canManage || Boolean(row.revokedAt || row.usedCount >= row.maxUses)}
             onClick={() => onRevokeInvitation(row)}
           />
@@ -230,7 +235,7 @@ export function InvitationsPage({
         </div>
       </div>
       <div className="panel">
-        <Table
+        <RecordTable
           rowKey="id"
           loading={loading}
           columns={columns}
@@ -260,12 +265,13 @@ export function InvitationsPage({
         <Typography.Paragraph type="secondary">
           {t("invitations.registeredUsersCount", { count: registeredUsers.total })}
         </Typography.Paragraph>
-        <Table
+        <RecordTable
           rowKey="id"
           size="small"
           loading={registeredUsersLoading}
           columns={registeredUserColumns}
           dataSource={registeredUsers.items}
+          scroll={{ x: 780 }}
           locale={{ emptyText: t("invitations.noRegisteredUsers") }}
           pagination={{
             current: registeredUsers.page,

@@ -1,7 +1,8 @@
 import { downloadLabels as labels, downloadExplanation } from '@remoteai/i18n/copy/adminDownloadStatistics';
 import inlineCopy from '@remoteai/i18n/copy/inline/admin/pages/UpdateDownloadStatistics';
 import { interpolate as interpolateCopy } from '@remoteai/i18n';
-import { Alert, Button, Card, Drawer, Select, Space, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Drawer, Select, Space, Tag, Typography } from 'antd';
+import { RecordTable } from '../components/records/RecordTable';
 import { useI18n } from '../i18n-context';
 import { useUpdateDownloadStatistics, type DailyDownloads, type FailureReport } from '../hooks/useUpdateDownloadStatistics';
 import type { UpdateSharingSettingsProps } from '../hooks/useUpdateSharingSettings';
@@ -29,7 +30,7 @@ export function UpdateDownloadStatistics({ api }: Pick<UpdateSharingSettingsProp
   </Space>}>
     <Typography.Paragraph type="secondary">{downloadExplanation[zh ? "zh" : "en"]}</Typography.Paragraph>
     {state.daily.failed && error}
-    <Table<DailyDownloads> rowKey="date" size="small" loading={state.daily.loading}
+    <RecordTable<DailyDownloads> rowKey="date" size="small" loading={state.daily.loading}
       dataSource={state.daily.data?.items ?? []} pagination={{ pageSize: 15, showSizeChanger: false }}
       scroll={{ x: 1050 }} columns={[
         { title: zh ? inlineCopy["text_70d0c1b3"] : inlineCopy["Date_99c40ab4"], dataIndex: 'date', width: 120 },
@@ -49,7 +50,7 @@ export function UpdateDownloadStatistics({ api }: Pick<UpdateSharingSettingsProp
         ? inlineCopy["text_9d3b2415"]
         : inlineCopy["Includes_failures_recovered_by_switching_9f1b098c"]}</Typography.Paragraph>
       {state.failures.failed && error}
-      <Table<FailureReport> rowKey={row => `${row.userId}:${row.id}`} loading={state.failures.loading}
+      <RecordTable<FailureReport> rowKey={row => `${row.userId}:${row.id}`} loading={state.failures.loading}
         dataSource={state.failures.data?.items ?? []} size="small" scroll={{ x: 850 }}
         pagination={{ current: state.page, pageSize: 20, total: state.failures.data?.total ?? 0,
           showSizeChanger: false, onChange: state.setPage }} columns={[
@@ -58,7 +59,8 @@ export function UpdateDownloadStatistics({ api }: Pick<UpdateSharingSettingsProp
               { timeZone: 'Asia/Shanghai', hour12: false }) },
           { title: zh ? inlineCopy["text_91088770"] : inlineCopy["Platform_c78ffe19"], dataIndex: 'platform', width: 90 },
           { title: zh ? inlineCopy["text_0d0e1a86"] : inlineCopy["User_b512d97e"], dataIndex: 'userId', width: 150, ellipsis: true },
-          { title: zh ? inlineCopy["text_1095d89c"] : inlineCopy["Result_6e7d50e8"], dataIndex: 'outcome', width: 110,
+          { title: zh ? inlineCopy["text_1095d89c"] : inlineCopy["Result_6e7d50e8"], dataIndex: 'outcome',
+            mobile: 'badge', width: 110,
             render: (value: string) => <Tag color={value === 'success' ? 'green' : 'red'}>{value === 'success'
               ? (zh ? inlineCopy["text_f28461bb"] : inlineCopy["Completed_22a970d2"]) : (zh ? inlineCopy["text_6707de42"] : inlineCopy["Unfinished_e1acaab9"])}</Tag> },
           { title: zh ? inlineCopy["text_f029d9cb"] : inlineCopy["Reason_f81ab834"], dataIndex: 'failures',

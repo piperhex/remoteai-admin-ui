@@ -1,6 +1,6 @@
-import { Button, Input, Select, Space, Table, Tabs, Tag, Typography } from "antd";
-import type { TableColumnsType } from "antd";
+import { Button, Input, Select, Space, Tabs, Tag, Typography } from "antd";
 import { RefreshCw, Search } from "lucide-react";
+import { RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { useI18n } from "../i18n-context";
 import type {
   DeviceInstallation,
@@ -64,15 +64,17 @@ export function TelemetryPage({
     </Tag>
   );
 
-  const installationColumns: TableColumnsType<DeviceInstallation> = [
+  const installationColumns: RecordColumns<DeviceInstallation> = [
     {
       title: t("telemetry.deviceId"),
       dataIndex: "deviceId",
+      mobile: "heading",
       render: (value: string) => <Typography.Text code copyable>{value}</Typography.Text>,
     },
     {
       title: t("telemetry.platform"),
       dataIndex: "platform",
+      mobile: "badge",
       width: 130,
       render: platformTag,
     },
@@ -90,7 +92,7 @@ export function TelemetryPage({
     },
   ];
 
-  const eventColumns: TableColumnsType<TelemetryEvent> = [
+  const eventColumns: RecordColumns<TelemetryEvent> = [
     {
       title: t("telemetry.eventTime"),
       dataIndex: "createdAt",
@@ -100,17 +102,20 @@ export function TelemetryPage({
     {
       title: t("telemetry.deviceId"),
       dataIndex: "deviceId",
+      mobile: "heading",
       render: (value: string) => <Typography.Text code copyable>{value}</Typography.Text>,
     },
     {
       title: t("telemetry.platform"),
       dataIndex: "platform",
+      mobile: "badge",
       width: 130,
       render: platformTag,
     },
     {
       title: t("telemetry.eventType"),
       dataIndex: "eventType",
+      mobile: "badge",
       width: 180,
       render: (eventType: TelemetryEvent["eventType"]) => {
         switch (eventType) {
@@ -201,7 +206,7 @@ export function TelemetryPage({
                     installations.total,
                     "telemetry.installationsTotal",
                   )}
-                  <Table
+                  <RecordTable
                     rowKey="deviceId"
                     loading={installationsLoading}
                     columns={installationColumns}
@@ -230,7 +235,7 @@ export function TelemetryPage({
                     events.total,
                     "telemetry.eventsTotal",
                   )}
-                  <Table
+                  <RecordTable
                     rowKey="id"
                     loading={eventsLoading}
                     columns={eventColumns}

@@ -23,7 +23,10 @@ type DailyRow = ReturnType<typeof dailyRows>[number];
 
 // Leave the first two metrics beside the pinned label before scrolling to the platform breakdown.
 function useColumnWidths() {
-  return useMediaQuery("(max-width: 575px)")
+  const compact = useMediaQuery("(max-width: 575px)");
+  const narrow = useMediaQuery("(max-width: 365px)");
+  if (narrow) return { label: 96, metric: 80, clicks: 80, users: 80 };
+  return compact
     ? { label: 108, metric: 100, clicks: 100, users: 100 }
     : { label: 146, metric: 116, clicks: 160, users: 130 };
 }

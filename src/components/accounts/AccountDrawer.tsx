@@ -1,5 +1,5 @@
-import { Badge, Button, Drawer, Table, Tabs, Tag, Typography } from "antd";
-import type { TableColumnsType } from "antd";
+import { Badge, Button, Drawer, Tabs, Tag, Typography } from "antd";
+import { RecordTable, type RecordColumns } from "../records/RecordTable";
 import { Edit3, PackagePlus, Trash2, Unlink } from "lucide-react";
 import { useI18n } from "../../i18n-context";
 import { formatDate } from "../../utils/format";
@@ -35,12 +35,13 @@ export function AccountDrawer({
   canManageOfficialAccounts,
 }: AccountDrawerProps) {
   const { language, t } = useI18n();
-  const accountColumns: TableColumnsType<SyncAccount> = [
+  const accountColumns: RecordColumns<SyncAccount> = [
     { title: t("common.email"), dataIndex: "email" },
-    { title: t("common.note"), dataIndex: "note", ellipsis: true },
+    { title: t("common.note"), dataIndex: "note", mobile: "detail", ellipsis: true },
     { title: t("common.plan"), dataIndex: "plan", width: 120 },
     {
       title: t("accounts.source"),
+      mobile: "badge",
       dataIndex: "source",
       width: 110,
       render: (source: SyncAccount["source"]) => (
@@ -51,6 +52,7 @@ export function AccountDrawer({
     },
     {
       title: t("common.status"),
+      mobile: "badge",
       dataIndex: "active",
       width: 90,
       render: (active: boolean) => (
@@ -60,6 +62,7 @@ export function AccountDrawer({
     { title: t("common.expiresAt"), dataIndex: "expiresAt", width: 120, render: (value: string) => value || "-" },
     {
       title: t("common.actions"),
+      key: "actions",
       width: 150,
       render: (_, row) => row.source === "system" ? (
         <Button
@@ -79,11 +82,13 @@ export function AccountDrawer({
             disabled={!canManageOfficialAccounts || row.inSystemPool}
             onClick={() => onAddToPool(row)}
           />
-          <Button disabled={!canManageUsers} className="icon-button" icon={<Edit3 size={15} />} onClick={() => onEditAccount(row)} />
+          <Button disabled={!canManageUsers} className="icon-button" aria-label={t("common.edit")}
+            icon={<Edit3 size={15} />} onClick={() => onEditAccount(row)} />
           <Button
             danger
             className="icon-button"
             icon={<Trash2 size={15} />}
+            aria-label={t("common.delete")}
             disabled={!canManageUsers}
             onClick={() => onDeleteAccount(row)}
           />
@@ -92,7 +97,7 @@ export function AccountDrawer({
     },
   ];
 
-  const providerColumns: TableColumnsType<SyncProvider> = [
+  const providerColumns: RecordColumns<SyncProvider> = [
     { title: t("common.name"), dataIndex: "name", width: 180 },
     {
       title: t("common.baseUrl"),
@@ -103,6 +108,7 @@ export function AccountDrawer({
     { title: t("common.model"), dataIndex: "model", width: 180 },
     {
       title: t("providers.models"),
+      mobile: "detail",
       dataIndex: "models",
       width: 220,
       render: (models: string[]) => (
@@ -136,6 +142,7 @@ export function AccountDrawer({
     },
     {
       title: t("common.lastModifiedAt"),
+      mobile: "detail",
       dataIndex: "lastModifiedAt",
       width: 180,
       render: (value) => formatDate(value, language),
@@ -155,7 +162,7 @@ export function AccountDrawer({
             key: "accounts",
             label: t("sync.accountsTab"),
             children: (
-              <Table
+              <RecordTable
                 rowKey="id"
                 loading={loading}
                 columns={accountColumns}
@@ -169,7 +176,7 @@ export function AccountDrawer({
             key: "providers",
             label: t("sync.providersTab"),
             children: (
-              <Table
+              <RecordTable
                 rowKey="id"
                 loading={providersLoading}
                 columns={providerColumns}

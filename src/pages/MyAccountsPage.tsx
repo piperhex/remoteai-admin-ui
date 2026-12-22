@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Badge, Button, Modal, Table, Tag, Tooltip, Typography } from "antd";
-import type { TableColumnsType } from "antd";
+import { Badge, Button, Modal, Tag, Tooltip, Typography } from "antd";
 import type { Key } from "react";
 import { DatabaseZap, ListChecks, Pencil, RefreshCw } from "lucide-react";
+import { RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { useI18n } from "../i18n-context";
 import type { SyncAccount } from "../types";
 import { formatDate } from "../utils/format";
@@ -52,7 +52,7 @@ export function MyAccountsPage({
     setSelectedRowKeys((current) => current.filter((key) => recordableAccountIds.has(String(key))));
   }, [recordableAccountIds]);
 
-  const columns: TableColumnsType<SyncAccount> = [
+  const columns: RecordColumns<SyncAccount> = [
     {
       title: t("common.email"),
       dataIndex: "email",
@@ -69,12 +69,14 @@ export function MyAccountsPage({
     {
       title: t("common.plan"),
       dataIndex: "plan",
+      mobile: "badge",
       width: 120,
       render: (plan: string) => <Tag>{plan || "ChatGPT"}</Tag>,
     },
     {
       title: t("accounts.source"),
       dataIndex: "source",
+      mobile: "badge",
       width: 120,
       render: (source: SyncAccount["source"]) => (
         <Tag color={source === "system" ? "blue" : "default"}>
@@ -85,6 +87,7 @@ export function MyAccountsPage({
     {
       title: t("common.status"),
       dataIndex: "active",
+      mobile: "badge",
       width: 100,
       render: (active: boolean) => (
         <Badge
@@ -96,6 +99,7 @@ export function MyAccountsPage({
     {
       title: t("common.note"),
       dataIndex: "note",
+      mobile: "detail",
       ellipsis: true,
       render: (value: string, account) => value ? (
         <Button
@@ -113,6 +117,7 @@ export function MyAccountsPage({
     {
       title: t("common.lastModifiedAt"),
       dataIndex: "lastModifiedAt",
+      mobile: "detail",
       width: 180,
       render: (value) => formatDate(value, language),
     },
@@ -192,7 +197,7 @@ export function MyAccountsPage({
         </div>
       </div>
       <div className="panel">
-        <Table
+        <RecordTable
           rowKey="id"
           loading={loading}
           columns={columns}

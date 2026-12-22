@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { App as AntApp, Input, Modal, Table, Tag, Typography } from "antd";
-import type { TableColumnsType } from "antd";
+import { App as AntApp, Input, Modal, Tag, Typography } from "antd";
+import { RecordTable, type RecordColumns } from "../records/RecordTable";
 import { Search } from "lucide-react";
 import { useI18n } from "../../i18n-context";
 import type { ApiClient, SystemAccount, UserRow } from "../../types";
@@ -41,9 +41,9 @@ export function BatchBindSystemAccountsModal({
       || account.note.toLocaleLowerCase().includes(term)
     ));
   }, [accounts, search]);
-  const columns = useMemo<TableColumnsType<SystemAccount>>(() => [
+  const columns = useMemo<RecordColumns<SystemAccount>>(() => [
     { title: t("common.email"), dataIndex: "email" },
-    { title: t("common.plan"), dataIndex: "plan", width: 120, render: (value) => <Tag>{value}</Tag> },
+    { title: t("common.plan"), dataIndex: "plan", mobile: "badge", width: 120, render: (value) => <Tag>{value}</Tag> },
     { title: t("common.note"), dataIndex: "note", ellipsis: true, render: (value) => value || "-" },
     { title: t("officialAccounts.boundUsers"), dataIndex: "boundUserCount", width: 120 },
   ], [t]);
@@ -93,7 +93,7 @@ export function BatchBindSystemAccountsModal({
         onChange={(event) => setSearch(event.target.value)}
         style={{ marginBottom: 12 }}
       />
-      <Table
+      <RecordTable
         rowKey="id"
         loading={loading}
         columns={columns}
@@ -104,7 +104,7 @@ export function BatchBindSystemAccountsModal({
           preserveSelectedRowKeys: true,
         }}
         pagination={{ pageSize: 10, showSizeChanger: true }}
-        scroll={{ y: 380 }}
+        scroll={{ x: 680, y: 380 }}
       />
     </Modal>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { App as AntApp, Input, Modal, Table, Tag, Typography } from "antd";
-import type { TableColumnsType } from "antd";
+import { App as AntApp, Input, Modal, Tag, Typography } from "antd";
+import { RecordTable, type RecordColumns } from "../records/RecordTable";
 import { Search } from "lucide-react";
 import { labelForRole } from "../../i18n";
 import { useI18n } from "../../i18n-context";
@@ -49,16 +49,18 @@ export function SystemAccountBindingModal({
     ));
   }, [search, users]);
 
-  const columns = useMemo<TableColumnsType<UserRow>>(() => [
+  const columns = useMemo<RecordColumns<UserRow>>(() => [
     { title: t("common.email"), dataIndex: "email" },
     {
       title: t("common.role"),
+      mobile: "badge",
       dataIndex: "role",
       width: 110,
       render: (role) => <Tag>{labelForRole(role, t)}</Tag>,
     },
     {
       title: t("common.status"),
+      mobile: "badge",
       dataIndex: "disabled",
       width: 110,
       render: (disabled) => (
@@ -126,7 +128,7 @@ export function SystemAccountBindingModal({
         onChange={(event) => setSearch(event.target.value)}
         style={{ marginBottom: 12 }}
       />
-      <Table
+      <RecordTable
         rowKey="id"
         loading={loading}
         columns={columns}
@@ -137,7 +139,7 @@ export function SystemAccountBindingModal({
           preserveSelectedRowKeys: true,
         }}
         pagination={{ pageSize: 10, showSizeChanger: true }}
-        scroll={{ y: 420 }}
+        scroll={{ x: 560, y: 420 }}
       />
     </Modal>
   );

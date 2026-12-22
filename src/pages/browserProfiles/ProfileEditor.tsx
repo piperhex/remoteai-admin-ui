@@ -17,7 +17,7 @@ export function ProfileEditor({ profile, disabled, update, remove }: {
         <Input id={id + '-name'} maxLength={80} value={profile.name}
           onChange={event => update({ name: event.target.value })} />
       </Form.Item>
-      <Row gutter={16}>
+      <Row gutter={{ xs: 0, sm: 16 }}>
         <Col xs={24} md={8}><Form.Item label={t('browserAgents.language')} htmlFor={id + '-language'}>
           <Input id={id + '-language'} value={env.language} placeholder="zh-CN" maxLength={64}
             onChange={event => change({ language: event.target.value || undefined })} />
@@ -28,6 +28,7 @@ export function ProfileEditor({ profile, disabled, update, remove }: {
         </Form.Item></Col>
         <Col xs={24} md={8}><Form.Item label={t('browserAgents.storage')} htmlFor={id + '-storage'}>
           <Select id={id + '-storage'} value={env.storage || 'shared'} onChange={storage => change({ storage })}
+            classNames={{ root: 'profile-select', popup: { root: 'profile-select-options' } }}
             options={(['shared', 'isolated', 'temporary'] as const).map(value => ({
               value, label: t(`browserAgents.${value}`),
             }))} />

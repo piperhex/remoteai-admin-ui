@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { App, Button, Card, Input, InputNumber, Space, Switch, Table, Typography } from "antd";
+import { App, Button, Card, Input, InputNumber, Space, Switch, Typography } from "antd";
 import { Plus, Trash2 } from "lucide-react";
+import { RecordTable } from "../components/records/RecordTable";
 import { useI18n } from "../i18n-context";
 import type { CodexHomePreset, CodexHomePresetSettings } from "../types";
 
@@ -74,7 +75,8 @@ export function CodexHomePresetsPage(props: CodexHomePresetsPageProps) {
           </Button>
         )}
       >
-        <Table<CodexHomePreset>
+        <RecordTable<CodexHomePreset>
+          editable
           rowKey="id"
           dataSource={presets}
           pagination={false}
@@ -83,31 +85,36 @@ export function CodexHomePresetsPage(props: CodexHomePresetsPageProps) {
           columns={[
             {
               title: t("codexHomePresets.enabled"), width: 80,
-              render: (_, item) => <Switch checked={item.enabled} disabled={!props.canManage}
+              render: (_, item) => <Switch aria-label={t("codexHomePresets.enabled")}
+                checked={item.enabled} disabled={!props.canManage}
                 onChange={(enabled) => update(item.id, { enabled })} />,
             },
             {
               title: t("codexHomePresets.name"), width: 180,
-              render: (_, item) => <Input value={item.name} disabled={!props.canManage}
+              render: (_, item) => <Input aria-label={t("codexHomePresets.name")}
+                value={item.name} disabled={!props.canManage}
                 onChange={(event) => update(item.id, { name: event.target.value })} />,
             },
             {
               title: t("codexHomePresets.windowsPath"),
-              render: (_, item) => <Input value={item.windowsPath} disabled={!props.canManage}
+              render: (_, item) => <Input aria-label={t("codexHomePresets.windowsPath")}
+                value={item.windowsPath} disabled={!props.canManage}
                 onChange={(event) => update(item.id, { windowsPath: event.target.value })} />,
             },
             {
               title: t("codexHomePresets.macosPath"),
-              render: (_, item) => <Input value={item.macosPath} disabled={!props.canManage}
+              render: (_, item) => <Input aria-label={t("codexHomePresets.macosPath")}
+                value={item.macosPath} disabled={!props.canManage}
                 onChange={(event) => update(item.id, { macosPath: event.target.value })} />,
             },
             {
               title: t("codexHomePresets.sortOrder"), width: 100,
-              render: (_, item) => <InputNumber min={0} max={10_000} value={item.sortOrder}
+              render: (_, item) => <InputNumber aria-label={t("codexHomePresets.sortOrder")}
+                min={0} max={10_000} value={item.sortOrder}
                 disabled={!props.canManage} onChange={(sortOrder) => update(item.id, { sortOrder: sortOrder ?? 0 })} />,
             },
             {
-              title: t("common.actions"), width: 70,
+              title: t("common.actions"), key: "actions", width: 70,
               render: (_, item) => props.canManage && <Button danger type="text" icon={<Trash2 size={15} />}
                 aria-label={t("common.delete")}
                 onClick={() => setPresets((items) => items.filter((preset) => preset.id !== item.id))} />,

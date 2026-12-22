@@ -1,10 +1,12 @@
-/* Only the list fills the viewport; detail and editor pages retain normal document scrolling. */
-.admin-shell:has(.pm-admin-list) { height: 100dvh; min-height: 0; overflow: hidden; }
-.admin-shell:has(.pm-admin-list) > .ant-layout { min-height: 0; }
-.admin-shell:has(.pm-admin-list) .app-header { flex-shrink: 0; }
-.content-wrap:has(.pm-admin-list) { display: flex; flex: 1; min-height: 0; }
-.pm-admin-list { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.pm-admin-list > :not(.pm-admin-table) { flex-shrink: 0; }
+/* On narrow screens the filters can use the whole viewport. Let the document scroll to the table. */
+@media (min-width: 992px) {
+  .admin-shell:has(.pm-admin-list) { height: 100dvh; min-height: 0; overflow: hidden; }
+  .admin-shell:has(.pm-admin-list) > .ant-layout { min-height: 0; }
+  .admin-shell:has(.pm-admin-list) .app-header { flex-shrink: 0; }
+  .content-wrap:has(.pm-admin-list) { display: flex; flex: 1; min-height: 0; }
+  .pm-admin-list { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .pm-admin-list > :not(.pm-admin-table) { flex-shrink: 0; }
+}
 .pm-admin-market > p { margin: 0; color: var(--muted); }
 .pm-admin-batch {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
@@ -32,6 +34,10 @@
 .pm-admin-table .ant-table-cell .ant-btn { max-width: 100%; height: auto; white-space: normal; }
 .pm-admin-table .ant-table-cell .ant-btn > span { min-width: 0; }
 .pm-admin-table .ant-pagination-options .ant-select { min-width: 0; }
-@media (max-width: 991px) {
-  .pm-admin-market > p { padding-inline-start: 28px; }
+
+.pm-admin-list:has(.record-list) .pm-admin-batch[data-empty="true"] {
+  padding: 0;
+  border: 0;
+  background: none;
 }
+.pm-admin-list:has(.record-list) .pm-admin-batch[data-empty="true"] > .ant-space { display: none; }

@@ -1,5 +1,6 @@
-import { Button, Progress, Space, Table, Tag, Tooltip, Typography } from 'antd';
+import { Button, Progress, Space, Tag, Tooltip, Typography } from 'antd';
 import { Copy, Pencil, Upload } from 'lucide-react';
+import { RecordTable } from '../../components/records/RecordTable';
 import { useI18n } from '../../i18n-context';
 import { formatDate } from '../../utils/format';
 import { uploadProgress, type SharedFile } from './transfer';
@@ -29,7 +30,7 @@ function formatSize(bytes: number, language: string) {
 export function FileSharingTable({ items, loading, canManage, busy, activeId, selection, selectionLimit,
   onSelect, onCopy, onRename, onResume }: Props) {
   const { language, t } = useI18n();
-  return <Table<SharedFile> rowKey="id" dataSource={items} loading={loading && !items.length}
+  return <RecordTable<SharedFile> rowKey="id" dataSource={items} loading={loading && !items.length}
     scroll={{ x: 620 }} rowSelection={canManage ? {
       selectedRowKeys: selection,
       onChange: keys => onSelect(keys.map(String).slice(0, selectionLimit)),
@@ -52,7 +53,7 @@ export function FileSharingTable({ items, loading, canManage, busy, activeId, se
           </div> },
       { title: t('fileSharing.updatedAt'), width: 180, responsive: ['xl'],
         render: (_, item) => formatDate(item.updatedAt, language) },
-      { title: t('common.actions'), width: canManage ? 170 : 130, render: (_, item) => (
+      { title: t('common.actions'), key: 'actions', width: canManage ? 170 : 130, render: (_, item) => (
         <Space wrap size={4} className="file-sharing-actions">
           {item.uploadedBytes === item.size && <Button type="text" size="small" icon={<Copy size={14} />}
             onClick={() => onCopy(item)}>{t('fileSharing.copy')}</Button>}

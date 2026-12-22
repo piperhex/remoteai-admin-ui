@@ -8,7 +8,8 @@
   font: 13px/1.6 Consolas, "SFMono-Regular", monospace;
 }
 .json-editor .cm-gutters { background: transparent; color: #8b949e; border: 0; }
-.json-editor .cm-content { caret-color: currentColor; }
+.json-editor .cm-content:read-write { caret-color: currentColor; }
+.json-editor .cm-content[aria-readonly="true"] ~ .cm-cursorLayer { display: none; }
 .json-editor .cm-cursor { border-left-color: currentColor; }
 .json-editor .cm-activeLine { background: #1677ff0a; }
 .json-editor .cm-foldPlaceholder { color: #1677ff; background: #1677ff12; border-color: #1677ff40; }

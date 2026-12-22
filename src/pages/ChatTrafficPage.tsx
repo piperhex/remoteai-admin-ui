@@ -1,9 +1,10 @@
 import inlineCopy from '@remoteai/i18n/copy/inline/admin/pages/ChatTrafficPage';
 import { interpolate as interpolateCopy } from '@remoteai/i18n';
 import { useState } from "react";
-import { Alert, Button, Card, DatePicker, Input, Space, Table, Tag, Typography } from "antd";
+import { Alert, Button, Card, DatePicker, Input, Space, Tag, Typography } from "antd";
 import type { TableProps } from "antd";
 import dayjs from "dayjs";
+import { RecordTable } from "../components/records/RecordTable";
 import type { TrafficApi, UserChatTraffic, UserChatTrafficList } from "../chat-traffic-types";
 import { useTrafficResource } from "../hooks/useTrafficResource";
 import { useI18n } from "../i18n-context";
@@ -52,17 +53,18 @@ export function ChatTrafficPage({ api, canManage, dark }: { api: TrafficApi; can
     <Typography.Title level={2}>{zh ? inlineCopy["text_b4355c29"] : inlineCopy["Chat_traffic_735b6e7f"]}</Typography.Title>
     <ChatTrafficSummary summary={data?.summary} month={month} loading={loading && !data} />
     <Card>
-      <Space wrap style={{ marginBottom: 20 }}>
+      <Space wrap className="chat-traffic-filters" style={{ marginBottom: 20 }}>
         <DatePicker picker="month" allowClear={false} value={dayjs(month)}
           aria-label={zh ? inlineCopy["text_76217303"] : inlineCopy["Reporting_month_04bf8d83"]}
           onChange={(value) => { if (value) { setMonth(value.format("YYYY-MM")); setPage(1); } }} />
-        <Input.Search placeholder={zh ? inlineCopy["text_80ff0d53"] : inlineCopy["Search_user_email_873093a8"]} allowClear style={{ width: 260 }}
+        <Input.Search allowClear
+          placeholder={zh ? inlineCopy["text_80ff0d53"] : inlineCopy["Search_user_email_873093a8"]}
           onSearch={(value) => { setSearch(value.trim()); setPage(1); }} />
         <Button onClick={() => void refresh()} loading={loading}>{zh ? inlineCopy["text_aee88743"] : inlineCopy["Refresh_0e916101"]}</Button>
       </Space>
       {error && <Alert type="error" showIcon style={{ marginBottom: 16 }}
         message={zh ? inlineCopy["text_e43acadd"] : inlineCopy["Unable_to_load_traffic_Please_88ffc29f"]} />}
-      <Table<UserChatTraffic> rowKey="id" dataSource={data?.items ?? []} loading={loading && !data}
+      <RecordTable<UserChatTraffic> rowKey="id" dataSource={data?.items ?? []} loading={loading && !data}
         onChange={onTableChange} sortDirections={["descend", "ascend", "descend"]}
         scroll={{ x: 950 }} pagination={{ current: page, pageSize, total: data?.total ?? 0, showSizeChanger: true,
           onChange: (next, size) => { setPage(size !== pageSize ? 1 : next); setPageSize(size); } }} columns={[
@@ -79,7 +81,8 @@ export function ChatTrafficPage({ api, canManage, dark }: { api: TrafficApi; can
             {user.monthlyLimitBytes !== -1 && user.monthUsedBytes >= user.monthlyLimitBytes &&
               <Tag color="orange">{zh ? inlineCopy["text_38712a56"] : inlineCopy["Allowance_exhausted_b222980b"]}</Tag>}
           </Space> },
-          { title: zh ? inlineCopy["text_ed31fbb4"] : inlineCopy["Actions_ff8059dc"], render: (_, user) => <Space>
+          { title: zh ? inlineCopy["text_ed31fbb4"] : inlineCopy["Actions_ff8059dc"], key: "actions",
+            render: (_, user) => <Space wrap>
             <Button type="link" onClick={() => setSelected(user)}>{zh ? inlineCopy["text_a748cc07"] : inlineCopy["Details_45989de4"]}</Button>
             {canManage && <Button type="link" onClick={() => setEditing(user)}>{zh ? inlineCopy["text_18262eec"] : inlineCopy["Set_allowance_8edf0d4f"]}</Button>}
           </Space> },

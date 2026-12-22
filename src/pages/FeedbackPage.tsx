@@ -8,13 +8,12 @@ import {
   Modal,
   Select,
   Space,
-  Table,
   Tag,
   Tooltip,
   Typography,
 } from "antd";
-import type { TableColumnsType } from "antd";
 import { Eye, Mail, RefreshCw } from "lucide-react";
+import { RecordPreview, RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { useI18n } from "../i18n-context";
 import type { FeedbackRow, MailServiceConfig, PageResult } from "../types";
 import { formatDate } from "../utils/format";
@@ -95,7 +94,7 @@ export function FeedbackPage({
     });
   };
 
-  const columns: TableColumnsType<FeedbackRow> = [
+  const columns: RecordColumns<FeedbackRow> = [
     {
       title: t("feedback.time"),
       dataIndex: "createdAt",
@@ -105,6 +104,8 @@ export function FeedbackPage({
     {
       title: t("feedback.content"),
       dataIndex: "content",
+      mobile: "heading",
+      renderCard: row => <RecordPreview text={row.content} />,
       render: (value: string) => (
         <Typography.Text ellipsis={{ tooltip: value }} style={{ display: "block", maxWidth: 420 }}>
           {value}
@@ -114,6 +115,7 @@ export function FeedbackPage({
     {
       title: t("feedback.version"),
       dataIndex: "version",
+      mobile: "badge",
       width: 100,
       render: (value: string) => <Tag>v{value}</Tag>,
     },
@@ -126,6 +128,7 @@ export function FeedbackPage({
     {
       title: t("feedback.attachments"),
       dataIndex: "attachments",
+      mobile: "detail",
       width: 90,
       align: "center",
       render: (value: FeedbackRow["attachments"]) => value.length,
@@ -133,6 +136,7 @@ export function FeedbackPage({
     {
       title: t("feedback.replyStatus"),
       dataIndex: "lastRepliedAt",
+      mobile: "badge",
       width: 110,
       render: (value: string | null) => value
         ? <Tag color="green">{t("feedback.replied")}</Tag>
@@ -169,7 +173,7 @@ export function FeedbackPage({
         <Button icon={<RefreshCw size={15} />} onClick={() => onLoad()}>{t("common.refresh")}</Button>
       </div>
       <div className="panel">
-        <Table rowKey="id" loading={loading} columns={columns} dataSource={feedback.items}
+        <RecordTable rowKey="id" loading={loading} columns={columns} dataSource={feedback.items}
           pagination={{
             current: feedback.page,
             pageSize: feedback.pageSize,
@@ -184,7 +188,7 @@ export function FeedbackPage({
         onCancel={() => setSelected(null)} destroyOnClose>
         {selected && (
           <div className="feedback-detail">
-            <Descriptions size="small" bordered column={2}>
+            <Descriptions size="small" bordered column={{ xs: 1, sm: 2 }}>
               <Descriptions.Item label={t("feedback.time")}>
                 {formatDate(selected.createdAt, language)}
               </Descriptions.Item>
@@ -194,7 +198,7 @@ export function FeedbackPage({
               <Descriptions.Item label={t("feedback.version")}>v{selected.version}</Descriptions.Item>
               <Descriptions.Item label={t("feedback.platform")}>{selected.platform}</Descriptions.Item>
               {selected.lastRepliedAt && (
-                <Descriptions.Item label={t("feedback.lastReply")} span={2}>
+                <Descriptions.Item label={t("feedback.lastReply")} span="filled">
                   {formatDate(selected.lastRepliedAt, language)} · {selected.lastRepliedByEmail}
                 </Descriptions.Item>
               )}

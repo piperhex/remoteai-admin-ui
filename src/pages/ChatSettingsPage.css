@@ -38,11 +38,17 @@
   }
 }
 @media (max-width: 520px) {
+  .chat-policy-heading .ant-typography-secondary { display: block; margin-top: 4px; }
   .chat-policy-heading h2.ant-typography { font-size: 22px; }
   .chat-policy-section .ant-card-body { padding: 18px; }
   .chat-policy-field { flex-wrap: wrap; gap: 10px; }
   .chat-policy-field-copy { flex-basis: 100%; }
   .chat-policy-field .ant-form-item { flex-basis: 100%; }
-  .chat-policy-actions { bottom: 8px; padding: 12px; }
-  .chat-policy-actions .ant-typography { max-width: 190px; }
+  .chat-policy-actions { bottom: max(8px, env(safe-area-inset-bottom)); padding: 12px; flex-wrap: wrap; }
+  .chat-policy-actions .ant-space { flex-wrap: wrap; margin-inline-start: auto; }
+  .chat-policy-actions .ant-typography { flex: 1 1 8em; }
+}
+
+@media (max-height: 460px) {
+  .chat-policy-actions { position: static; }
 }

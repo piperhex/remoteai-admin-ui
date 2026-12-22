@@ -33,7 +33,7 @@ export function pageLabel(key: MenuKey, language: Language, t: Translate) {
   return key === "providerMarket" ? marketText(language)("market.title") : t(`nav.${key}`);
 }
 
-interface AdminNavigationProps {
+export interface AdminNavigationProps {
   activeKey: MenuKey;
   permissions?: Permission[];
   onMenuChange: (key: MenuKey) => void;
@@ -66,7 +66,6 @@ export function AdminNavigation({ activeKey, permissions, onMenuChange }: AdminN
     return result;
   }, [language, onMenuChange, permissions, t]);
 
-  // The narrow sidebar hides completely. Keep its inline groups open while it is hidden.
-  return <Menu theme="dark" mode="inline" inlineCollapsed={false} items={items} selectedKeys={[activeKey]}
+  return <Menu theme="dark" mode="inline" items={items} selectedKeys={[activeKey]}
     openKeys={openKeys} onOpenChange={setOpenKeys} />;
 }

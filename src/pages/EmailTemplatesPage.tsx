@@ -10,13 +10,12 @@ import {
   Select,
   Space,
   Switch,
-  Table,
   Tabs,
   Tag,
   Typography,
 } from "antd";
-import type { TableColumnsType } from "antd";
 import { Edit3, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { useI18n } from "../i18n-context";
 import type { EmailTemplate, MailServiceConfig, MailServiceInput } from "../types";
 import { formatDate } from "../utils/format";
@@ -130,7 +129,7 @@ export function EmailTemplatesPage({
     disabled: !service.enabled,
   }));
 
-  const templateColumns = useMemo<TableColumnsType<EmailTemplate>>(() => [
+  const templateColumns = useMemo<RecordColumns<EmailTemplate>>(() => [
     {
       title: t("emailTemplates.type"),
       key: "type",
@@ -153,6 +152,7 @@ export function EmailTemplatesPage({
     {
       title: t("emailTemplates.status"),
       dataIndex: "customized",
+      mobile: "badge",
       width: 120,
       render: (customized: boolean) => (
         <Tag color={customized ? "blue" : "default"}>
@@ -163,6 +163,7 @@ export function EmailTemplatesPage({
     {
       title: t("common.lastModifiedAt"),
       dataIndex: "updatedAt",
+      mobile: "detail",
       width: 190,
       render: (value: string | null) => formatDate(value, language),
     },
@@ -177,7 +178,7 @@ export function EmailTemplatesPage({
     },
   ], [canManage, language, mailServices, t]);
 
-  const mailColumns = useMemo<TableColumnsType<MailServiceConfig>>(() => [
+  const mailColumns = useMemo<RecordColumns<MailServiceConfig>>(() => [
     {
       title: t("mailServices.name"),
       key: "name",
@@ -194,10 +195,11 @@ export function EmailTemplatesPage({
       ),
     },
     { title: t("mailServices.fromAddress"), dataIndex: "fromAddress", ellipsis: true },
-    { title: t("mailServices.username"), dataIndex: "username", ellipsis: true },
+    { title: t("mailServices.username"), dataIndex: "username", mobile: "detail", ellipsis: true },
     {
       title: t("common.status"),
       dataIndex: "enabled",
+      mobile: "badge",
       width: 110,
       render: (enabled: boolean) => (
         <Tag color={enabled ? "green" : "default"}>
@@ -211,12 +213,13 @@ export function EmailTemplatesPage({
       width: 150,
       render: (_, service) => service.source === "custom" ? (
         <Space size="small">
-          <Button size="small" icon={<Edit3 size={14} />} disabled={!canManageMailServices}
+          <Button size="small" icon={<Edit3 size={14} />} aria-label={t("common.edit")}
+            disabled={!canManageMailServices}
             onClick={() => { setEditingMailService(service); setMailModalOpen(true); }} />
           <Popconfirm title={t("mailServices.deleteTitle")}
             description={t("mailServices.deleteDescription")} okButtonProps={{ danger: true }}
             onConfirm={() => onDeleteMailService(service.id!)}>
-            <Button danger size="small" icon={<Trash2 size={14} />}
+            <Button danger size="small" icon={<Trash2 size={14} />} aria-label={t("common.delete")}
               disabled={!canManageMailServices} />
           </Popconfirm>
         </Space>
@@ -242,7 +245,7 @@ export function EmailTemplatesPage({
             <div className="toolbar"><div /><Button icon={<RefreshCw size={15} />}
               onClick={() => void onRefresh()}>{t("common.refresh")}</Button></div>
             <div className="panel">
-              <Table rowKey="code" loading={loading} columns={templateColumns} dataSource={templates}
+              <RecordTable rowKey="code" loading={loading} columns={templateColumns} dataSource={templates}
                 pagination={false} expandable={{ expandedRowRender: (template) => (
                   <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
                     {template.description}
@@ -268,7 +271,7 @@ export function EmailTemplatesPage({
               </Space>
             </div>
             <div className="panel">
-              <Table rowKey={(service) => service.id ?? "default"} loading={mailServicesLoading}
+              <RecordTable rowKey={(service) => service.id ?? "default"} loading={mailServicesLoading}
                 columns={mailColumns} dataSource={mailServices} pagination={false} scroll={{ x: 920 }} />
             </div>
           </>,

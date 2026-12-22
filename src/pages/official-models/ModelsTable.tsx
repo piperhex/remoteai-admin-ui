@@ -1,7 +1,7 @@
 import inlineCopy from '@remoteai/i18n/copy/inline/admin/pages/official-models/ModelsTable';
 import { useState } from "react";
-import { Button, Popconfirm, Select, Table } from "antd";
-import type { ColumnsType } from "antd/es/table";
+import { Button, Popconfirm, Select } from "antd";
+import { RecordTable, type RecordColumns } from "../../components/records/RecordTable";
 import { ModelFields } from "./ModelFields";
 import { ValueEditor } from "./ValueEditor";
 import { addModel, removeModel, updateModel, type JsonObject, type ModelCatalog } from "./catalog";
@@ -27,7 +27,7 @@ export function ModelsTable({ catalog, onChange, disabled, canManage, zh }: Prop
   const field = (row: ModelRow, key: string, fallback: "string" | "number" = "string") => <ValueEditor
     value={row.model[key]} fallback={fallback} label={`${row.index + 1} ${key}`} disabled={disabled}
     zh={zh} onChange={(value) => update(row.index, { [key]: value })} />;
-  const columns: ColumnsType<ModelRow> = [
+  const columns: RecordColumns<ModelRow> = [
     { title: zh ? inlineCopy["text_93e08803"] : inlineCopy["Model_ID_089ef2b6"], key: "id", width: 200,
       render: (_, row) => field(row, "slug" in row.model || !("id" in row.model) ? "slug" : "id") },
     { title: zh ? inlineCopy["text_a9858587"] : inlineCopy["Display_name_2b7f6a84"], key: "name", width: 180,
@@ -52,7 +52,8 @@ export function ModelsTable({ catalog, onChange, disabled, canManage, zh }: Prop
       <Button danger type="text" disabled={disabled}>{zh ? inlineCopy["text_6135d415"] : inlineCopy["Remove_c3812fc4"]}</Button>
     </Popconfirm> });
   return <>
-    <Table<ModelRow> rowKey="index" size="small" columns={columns} pagination={false} scroll={{ x: 1100 }}
+    <RecordTable<ModelRow> editable rowKey="index" size="small" columns={columns}
+      pagination={false} scroll={{ x: 1100 }}
       dataSource={catalog.models.map((model, index) => ({ model, index }))}
       expandable={{ expandedRowKeys: expanded, onExpandedRowsChange: setExpanded,
         columnTitle: zh ? inlineCopy["text_979a3329"] : inlineCopy["Details_45989de4"], columnWidth: 64,

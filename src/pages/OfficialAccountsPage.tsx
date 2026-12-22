@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
-import { Badge, Button, Input, Table, Tag, Tooltip, Typography } from "antd";
-import type { TableColumnsType, TablePaginationConfig } from "antd";
-import { Edit3, Files, Link2, LogIn, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
+import { Badge, Button, Input, Tag, Typography } from "antd";
+import type { TablePaginationConfig } from "antd";
+import { Edit3, Files, Link2, LogIn, Plus, Trash2 } from "lucide-react";
+import { usePhoneLayout } from "../hooks/useMediaQuery";
+import { RecordToolbar } from "../components/records/RecordToolbar";
+import { RecordActions } from "../components/records/RecordActions";
+import { RecordTable, type RecordColumns } from "../components/records/RecordTable";
 import { useI18n } from "../i18n-context";
 import type { PageResult, SystemAccount, SystemAccountFilters } from "../types";
 import { formatDate } from "../utils/format";
@@ -46,6 +50,7 @@ export function OfficialAccountsPage({
   canManage,
 }: OfficialAccountsPageProps) {
   const { language, t } = useI18n();
+  const phone = usePhoneLayout();
   const [selectedAccounts, setSelectedAccounts] = useState<SystemAccount[]>([]);
   const updateFilter = (key: keyof SystemAccountFilters, value: string) => {
     onFiltersChange({ ...filters, [key]: value });
@@ -54,7 +59,7 @@ export function OfficialAccountsPage({
     const visibleIds = new Set(accounts.items.map((account) => account.id));
     setSelectedAccounts((current) => current.filter((account) => visibleIds.has(account.id)));
   }, [accounts.items]);
-  const columns: TableColumnsType<SystemAccount> = [
+  const columns: RecordColumns<SystemAccount> = [
     {
       title: t("common.email"),
       dataIndex: "email",
@@ -68,10 +73,11 @@ export function OfficialAccountsPage({
         </div>
       ),
     },
-    { title: t("common.plan"), dataIndex: "plan", width: 120, render: (value) => <Tag>{value}</Tag> },
+    { title: t("common.plan"), dataIndex: "plan", mobile: "badge", width: 120, render: (value) => <Tag>{value}</Tag> },
     {
       title: t("officialAccounts.source"),
       dataIndex: "source",
+      mobile: "badge",
       width: 120,
       render: (source: SystemAccount["source"]) => (
         <Tag color={source === "desktop" ? "cyan" : "purple"}>
@@ -82,6 +88,7 @@ export function OfficialAccountsPage({
     {
       title: t("officialAccounts.addedBy"),
       dataIndex: "addedByEmail",
+      mobile: "detail",
       width: 220,
       render: (email: string | null, row) => email ? (
         <div>
@@ -97,7 +104,7 @@ export function OfficialAccountsPage({
         </div>
       ) : "-",
     },
-    { title: t("common.note"), dataIndex: "note", ellipsis: true, render: (value) => value || "-" },
+    { title: t("common.note"), dataIndex: "note", mobile: "detail", ellipsis: true, render: (value) => value || "-" },
     {
       title: t("officialAccounts.boundUsers"),
       dataIndex: "boundUserCount",
@@ -109,6 +116,7 @@ export function OfficialAccountsPage({
     {
       title: t("common.lastModifiedAt"),
       dataIndex: "lastModifiedAt",
+      mobile: "detail",
       width: 180,
       render: (value) => formatDate(value, language),
     },
@@ -117,17 +125,14 @@ export function OfficialAccountsPage({
       key: "actions",
       width: 150,
       render: (_, row) => (
-        <div className="table-actions">
-          <Tooltip title={t("officialAccounts.bindUsers")}>
-            <Button disabled={!canManage} className="icon-button" icon={<Link2 size={15} />} onClick={() => onBind(row)} />
-          </Tooltip>
-          <Tooltip title={t("common.edit")}>
-            <Button disabled={!canManage} className="icon-button" icon={<Edit3 size={15} />} onClick={() => onEdit(row)} />
-          </Tooltip>
-          <Tooltip title={t("common.delete")}>
-            <Button disabled={!canManage} danger className="icon-button" icon={<Trash2 size={15} />} onClick={() => onDelete(row)} />
-          </Tooltip>
-        </div>
+        <RecordActions phone={phone} items={[
+          { key: "bind", label: t("officialAccounts.bindUsers"), icon: <Link2 size={15} />,
+            disabled: !canManage, onClick: () => onBind(row) },
+          { key: "edit", label: t("common.edit"), icon: <Edit3 size={15} />,
+            disabled: !canManage, onClick: () => onEdit(row) },
+          { key: "delete", label: t("common.delete"), icon: <Trash2 size={15} />,
+            danger: true, disabled: !canManage, onClick: () => onDelete(row) },
+        ]} />
       ),
     },
   ];
@@ -135,61 +140,57 @@ export function OfficialAccountsPage({
   return (
     <>
       <h1 className="page-title">{t("officialAccounts.title")}</h1>
-      <div className="toolbar">
-        <div className="toolbar-left">
+      <RecordToolbar onSearch={() => onLoadAccounts(1)} onRefresh={() => onLoadAccounts()}
+        onReset={() => onFiltersChange({})}
+        searchLabel={t("common.search")} filterCount={Object.values(filters).filter(Boolean).length}
+        filters={<>
           {(["email", "plan", "note", "addedByEmail", "boundUserCount"] as const).map((key) => (
             <Input
               key={key}
               allowClear
               type={key === "boundUserCount" ? "number" : "text"}
               min={key === "boundUserCount" ? 0 : undefined}
+              aria-label={t(`officialAccounts.filter.${key}`)}
               placeholder={t(`officialAccounts.filter.${key}`)}
               value={filters[key]}
               onChange={(event) => updateFilter(key, event.target.value)}
-              onPressEnter={() => onLoadAccounts(1)}
               style={{ width: key === "boundUserCount" ? 150 : 180 }}
             />
           ))}
-          <Button icon={<Search size={15} />} onClick={() => onLoadAccounts(1)}>{t("common.search")}</Button>
-        </div>
-        <div className="toolbar-right">
-          <Button icon={<RefreshCw size={15} />} onClick={() => onLoadAccounts()}>{t("common.refresh")}</Button>
-          {canManage && (
-            <>
-              <AntigravityOAuthSettings api={api} />
-              <Button
-                icon={<Link2 size={15} />}
-                disabled={!selectedAccounts.length}
-                onClick={() => onBatchBind(selectedAccounts)}
-              >
-                {t("officialAccounts.batchBind", { count: selectedAccounts.length })}
-              </Button>
-              <Button
-                danger
-                icon={<Trash2 size={15} />}
-                disabled={!selectedAccounts.length}
-                onClick={() => onBatchDelete(selectedAccounts)}
-              >
-                {t("officialAccounts.batchDelete", { count: selectedAccounts.length })}
-              </Button>
-              <Button icon={<Plus size={15} />} onClick={onCreate}>
-                {t("officialAccounts.createWithAuthJson")}
-              </Button>
-              <Button icon={<Files size={15} />} onClick={onCompatibleCreate}>
-                {t("officialAccounts.compatibleImport")}
-              </Button>
-              <Button icon={<Files size={15} />} onClick={onSub2apiCreate}>
-                {t("officialAccounts.sub2apiImport")}
-              </Button>
-              <Button type="primary" icon={<LogIn size={15} />} onClick={onOAuthCreate}>
-                {t("officialAccounts.oauthCreate")}
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+        </>}
+        actions={canManage && <>
+          <AntigravityOAuthSettings api={api} />
+          <Button
+            icon={<Link2 size={15} />}
+            disabled={!selectedAccounts.length}
+            onClick={() => onBatchBind(selectedAccounts)}
+          >
+            {t("officialAccounts.batchBind", { count: selectedAccounts.length })}
+          </Button>
+          <Button
+            danger
+            icon={<Trash2 size={15} />}
+            disabled={!selectedAccounts.length}
+            onClick={() => onBatchDelete(selectedAccounts)}
+          >
+            {t("officialAccounts.batchDelete", { count: selectedAccounts.length })}
+          </Button>
+          <Button icon={<Plus size={15} />} onClick={onCreate}>
+            {t("officialAccounts.createWithAuthJson")}
+          </Button>
+          <Button icon={<Files size={15} />} onClick={onCompatibleCreate}>
+            {t("officialAccounts.compatibleImport")}
+          </Button>
+          <Button icon={<Files size={15} />} onClick={onSub2apiCreate}>
+            {t("officialAccounts.sub2apiImport")}
+          </Button>
+          <Button type="primary" icon={<LogIn size={15} />} onClick={onOAuthCreate}>
+            {t("officialAccounts.oauthCreate")}
+          </Button>
+        </>}
+      />
       <div className="panel">
-        <Table
+        <RecordTable
           rowKey="id"
           loading={loading}
           columns={columns}

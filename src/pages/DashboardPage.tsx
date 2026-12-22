@@ -82,7 +82,7 @@ export function DashboardPage({
     animationDuration: 450,
     backgroundColor: "transparent",
     color: ["#1769e0", "#7c3aed", "#f59e0b", "#16a085", "#06b6d4"],
-    tooltip: { trigger: "item", formatter: "{b}<br/>{c} ({d}%)" },
+    tooltip: { trigger: "item", confine: true, formatter: "{b}<br/>{c} ({d}%)" },
     legend: {
       bottom: 0,
       left: "center",
@@ -113,12 +113,12 @@ export function DashboardPage({
       animationDuration: 450,
       backgroundColor: "transparent",
       color: ["#1769e0"],
-      tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+      tooltip: { trigger: "axis", confine: true, axisPointer: { type: "shadow" } },
       grid: { left: 8, right: 28, top: 8, bottom: 4, containLabel: true },
       xAxis: {
         type: "value",
         minInterval: 1,
-        axisLabel: { color: muted },
+        axisLabel: { color: muted, hideOverlap: true },
         splitLine: { lineStyle: { color: gridLine } },
       },
       yAxis: {
@@ -224,7 +224,7 @@ export function DashboardPage({
 
       <div className="dashboard-kpi-grid">
         {metrics.map((metric) => (
-          <div className={`dashboard-kpi dashboard-kpi-${metric.tone}`} key={metric.key}>
+          <div className={`dashboard-kpi dashboard-kpi-${metric.tone}`} key={metric.key} data-metric={metric.key}>
             <div className="dashboard-kpi-top">
               <span>{metric.label}</span>
               <div className="dashboard-kpi-icon">{metric.icon}</div>
@@ -235,9 +235,9 @@ export function DashboardPage({
             <small>{metric.note}</small>
             {metric.key === "daily-active-users" && <div className="dashboard-platform-counts">
               {dashboardPlatforms.map((platform) => <span key={platform.name}>
-                {platform.label} {number.format(
+                {platform.label} <b>{number.format(
                   data?.dailyActivePlatforms?.find((item) => item.name === platform.name)?.value ?? 0,
-                )}
+                )}</b>
               </span>)}
             </div>}
           </div>
