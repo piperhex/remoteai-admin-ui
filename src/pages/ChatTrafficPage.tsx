@@ -1,12 +1,13 @@
 import inlineCopy from '@remoteai/i18n/copy/inline/admin/pages/ChatTrafficPage';
 import { interpolate as interpolateCopy } from '@remoteai/i18n';
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Alert, Button, Card, DatePicker, Input, Space, Tag, Typography } from "antd";
 import type { TableProps } from "antd";
 import dayjs from "dayjs";
 import { RecordTable } from "../components/records/RecordTable";
 import type { TrafficApi, UserChatTraffic, UserChatTrafficList } from "../chat-traffic-types";
-import { useTrafficResource } from "../hooks/useTrafficResource";
+import { useAdminResource } from "../hooks/useAdminResource";
+import type { AdminWatch } from "../hooks/adminUpdates";
 import { useI18n } from "../i18n-context";
 import { formatTrafficBytes } from "./chat-traffic-chart";
 import { ChatTrafficDetailDrawer } from "./ChatTrafficDetailDrawer";
@@ -37,8 +38,13 @@ export function ChatTrafficPage({ api, canManage, dark }: { api: TrafficApi; can
     month, search, page: String(page), pageSize: String(pageSize), sortBy,
     sortOrder: sortOrder === "ascend" ? "asc" : "desc",
   });
-  const { data, loading, error, refresh } = useTrafficResource<UserChatTrafficList>(api,
-    `/admin/api/chat-traffic/users?${query}`);
+  const watch = useMemo<AdminWatch>(() => ({
+    topic: "admin-traffic", traffic: {
+      month, search, page, pageSize, sortBy, sortOrder: sortOrder === "ascend" ? "asc" : "desc",
+    },
+  }), [month, search, page, pageSize, sortBy, sortOrder]);
+  const { data, loading, error, refresh, refreshIfOffline } = useAdminResource<UserChatTrafficList>(api,
+    `/admin/api/chat-traffic/users?${query}`, watch);
   const bytes = (value: number) => formatTrafficBytes(value, language);
   const onTableChange: TableProps<UserChatTraffic>["onChange"] = (_, __, sorter, extra) => {
     if (extra.action !== "sort") return;
@@ -91,6 +97,6 @@ export function ChatTrafficPage({ api, canManage, dark }: { api: TrafficApi; can
     {selected && <ChatTrafficDetailDrawer key={`${selected.id}:${month}`} user={selected} month={month}
       api={api} dark={dark} onClose={() => setSelected(undefined)} />}
     {editing && <ChatTrafficLimitModal key={editing.id} user={editing} api={api}
-      onClose={() => setEditing(undefined)} onSaved={() => void refresh()} />}
+      onClose={() => setEditing(undefined)} onSaved={refreshIfOffline} />}
   </Space>;
 }

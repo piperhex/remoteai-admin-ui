@@ -10,7 +10,8 @@ import "./server-bandwidth.css";
 
 export function ServerBandwidthPanel({ api, dark }: { api: TrafficApi; dark: boolean }) {
   const { language, t } = useI18n();
-  const { data, loading, error, refresh } = useServerBandwidth(api);
+  const { data, loading, error, live, refresh } = useServerBandwidth(api);
+  const paused = error || (!live && !!data);
   const waiting = !data && !error;
   const option = useMemo(() => serverBandwidthChart({
     history: data?.history ?? [], dark, language, title: t("dashboard.bandwidthRate"),
@@ -29,8 +30,8 @@ export function ServerBandwidthPanel({ api, dark }: { api: TrafficApi; dark: boo
           <span>{t("dashboard.bandwidthDescription")}</span>
         </div>
         <div className="server-bandwidth-controls">
-          <Tag color={error ? "warning" : "processing"}>
-            {t(error ? "dashboard.bandwidthPaused" : "dashboard.bandwidthLive")}
+          <Tag color={paused ? "warning" : "processing"}>
+            {t(paused ? "dashboard.bandwidthPaused" : "dashboard.bandwidthLive")}
           </Tag>
           <Button
             size="small" loading={loading} icon={<RefreshCw size={14} />}

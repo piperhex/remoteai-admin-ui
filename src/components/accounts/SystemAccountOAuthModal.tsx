@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Alert, App as AntApp, Button, Modal, Spin, Typography } from "antd";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { useI18n } from "../../i18n-context";
-import type { ApiClient, SystemAccount } from "../../types";
+import { AdminUpdatesContext } from "../../hooks/adminUpdates";
+import type { ApiClient } from "../../types";
 
 interface SystemAccountOAuthModalProps {
   open: boolean;
@@ -15,13 +16,11 @@ interface OAuthStartResult {
   sessionId: string;
   verificationUrl: string;
   userCode: string;
-  interval: number;
-  expiresIn: number;
 }
 
-type OAuthPollResult =
+type OAuthStatus =
   | { status: "pending" }
-  | { status: "complete"; account: SystemAccount }
+  | { status: "complete"; account: { id: string; email: string } }
   | { status: "failed"; message?: string };
 
 export function SystemAccountOAuthModal({
@@ -36,67 +35,99 @@ export function SystemAccountOAuthModal({
   const [starting, setStarting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
+  const updates = useContext(AdminUpdatesContext);
+  const [manual, setManual] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const startRequest = useRef<AbortController>();
+  const refresh = useRef<() => void>();
+  const handlers = useRef({ api, message, t, onClose, onSaved });
+  useLayoutEffect(() => { handlers.current = { api, message, t, onClose, onSaved }; });
+
   const start = useCallback(async () => {
+    startRequest.current?.abort();
+    const controller = new AbortController();
+    startRequest.current = controller;
     setStarting(true);
     setFailure(null);
     setSession(null);
+    setManual(false);
+    setRefreshing(false);
     try {
-      const result = await api<OAuthStartResult>("/admin/api/official-accounts/oauth/start", {
-        method: "POST",
+      const result = await handlers.current.api<OAuthStartResult>("/admin/api/official-accounts/oauth/start", {
+        method: "POST", signal: controller.signal,
       });
-      setSession(result);
+      if (!controller.signal.aborted) setSession(result);
     } catch (error) {
+      if (controller.signal.aborted) return;
       const detail = (error as Error).message;
       setFailure(detail);
-      message.error(detail);
+      handlers.current.message.error(detail);
     } finally {
-      setStarting(false);
+      if (!controller.signal.aborted) setStarting(false);
     }
-  }, [api, message]);
+  }, []);
 
   useEffect(() => {
-    if (open) void start();
+    if (!open) { setSession(null); setFailure(null); return; }
+    let active = true;
+    queueMicrotask(() => { if (active) void start(); });
+    return () => { active = false; startRequest.current?.abort(); };
   }, [open, start]);
 
   useEffect(() => {
     if (!open || !session || failure) return;
+    let settled = false;
     let active = true;
-    let timer: number | undefined;
-
-    const poll = async () => {
+    let request: AbortController | undefined;
+    const fail = (detail?: string) => {
+      if (!active || settled) return;
+      settled = true;
+      const reason = detail || handlers.current.t("officialAccounts.oauthFailed");
+      setFailure(reason);
+      handlers.current.message.error(reason);
+    };
+    const accept = (result: OAuthStatus) => {
+      if (!active || settled || result.status === "pending") return;
+      if (result.status === "failed") { fail(result.message); return; }
+      if (result.status !== "complete") return;
+      settled = true;
+      request?.abort();
+      handlers.current.message.success(handlers.current.t("officialAccounts.oauthSuccess"));
+      void Promise.resolve().then(() => handlers.current.onSaved()).catch(() => {
+        if (active) handlers.current.message.error(handlers.current.t("officialAccounts.oauthFailed"));
+      }).finally(() => { if (active) handlers.current.onClose(); });
+    };
+    const offline = () => { if (active && !settled) setManual(true); };
+    // The legacy operation remains available only on a deliberate click.
+    refresh.current = async () => {
+      if (request || !active || settled) return;
+      request = new AbortController();
+      setRefreshing(true);
       try {
-        const result = await api<OAuthPollResult>(
-          `/admin/api/official-accounts/oauth/${session.sessionId}/poll`,
-          { method: "POST" },
-        );
-        if (!active) return;
-        if (result.status === "complete") {
-          message.success(t("officialAccounts.oauthSuccess"));
-          await onSaved();
-          onClose();
-          return;
-        }
-        if (result.status === "failed") {
-          const detail = result.message || t("officialAccounts.oauthFailed");
-          setFailure(detail);
-          message.error(detail);
-          return;
-        }
-        timer = window.setTimeout(poll, Math.max(1, session.interval) * 1000);
+        accept(await api<OAuthStatus>(`/admin/api/official-accounts/oauth/${session.sessionId}/poll`, {
+          method: "POST", signal: request.signal,
+        }));
       } catch (error) {
-        if (!active) return;
-        const detail = (error as Error).message;
-        setFailure(detail);
-        message.error(detail);
+        if (!request.signal.aborted) fail((error as Error).message);
+      } finally {
+        request = undefined;
+        if (active) setRefreshing(false);
       }
     };
-
-    timer = window.setTimeout(poll, Math.max(1, session.interval) * 1000);
+    const release = updates?.subscribe<OAuthStatus>(
+      { topic: "admin-official-oauth", sessionId: session.sessionId },
+      result => { setManual(false); accept(result); },
+      code => { if (code === "unavailable") offline(); else fail(); },
+      offline,
+    );
+    if (!updates) offline();
     return () => {
       active = false;
-      if (timer !== undefined) window.clearTimeout(timer);
+      refresh.current = undefined;
+      request?.abort();
+      release?.();
     };
-  }, [api, failure, message, onClose, onSaved, open, session, t]);
+  }, [api, failure, open, session, updates]);
 
   function openAuthorizationPage() {
     if (!session) return;
@@ -133,7 +164,10 @@ export function SystemAccountOAuthModal({
               </Typography.Text>
             </div>
             <div className="oauth-waiting">
-              <Spin size="small" />
+              {manual ? (
+                <Button size="small" loading={refreshing} icon={<RefreshCw size={14} />}
+                  onClick={() => refresh.current?.()}>{t("common.refresh")}</Button>
+              ) : <Spin size="small" />}
               <Typography.Text type="secondary">{t("officialAccounts.oauthWaiting")}</Typography.Text>
             </div>
           </>

@@ -12,6 +12,23 @@ Open `http://127.0.0.1:1421/admin.html`. The development proxy expects the Go ba
 `npm run build` writes only to this repository's `dist/` directory. The backend's Docker build takes this
 repository as the named `admin-ui` build context and packages the resulting static assets.
 
+## Live management data
+
+Deploy all Go instances and the Kong WebSocket upgrade route for `/api/v1/admin-updates`
+before releasing this UI. The development proxy forwards the same versioned path. The
+management console sends the access token only in the subscription frame. One connection
+covers the active bandwidth, traffic list and detail, TURN quota, lounge presence and
+official OAuth views. Background tabs release ordinary views while device authorization
+remains active when the user switches to the sign-in tab.
+
+Unexpected disconnects reconnect with backoff. No timer refreshes a business HTTP
+resource. If a server cannot accept the upgrade, a view can read its current data once.
+The previous HTTP routes still support explicit refresh, manual OAuth completion checks
+and all existing changes to settings. See the backend's
+[update stream contract](https://github.com/piperhex/remoteai-admin/blob/main/docs/client-updates.md).
+
+## Dependencies
+
 Shared components are an immutable npm archive in `vendor/`, maintained in `piperhex/remoteai/shared`.
 Translations come directly from a pinned [remoteai-i18n release](https://github.com/piperhex/remoteai-i18n/releases).
 There is no language archive or editable translation table in this repository. `vendor/source-lock.json`

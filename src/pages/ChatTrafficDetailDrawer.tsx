@@ -1,8 +1,9 @@
 import inlineCopy from '@remoteai/i18n/copy/inline/admin/pages/ChatTrafficDetailDrawer';
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Alert, Button, Drawer, Space, Table, Typography } from "antd";
 import type { TrafficApi, UserChatTraffic, UserChatTrafficDetail } from "../chat-traffic-types";
-import { useTrafficResource } from "../hooks/useTrafficResource";
+import { useAdminResource } from "../hooks/useAdminResource";
+import type { AdminWatch } from "../hooks/adminUpdates";
 import { useI18n } from "../i18n-context";
 import { ChatTrafficPanel } from "./ChatTrafficPanel";
 import { formatTrafficBytes } from "./chat-traffic-chart";
@@ -13,8 +14,11 @@ export function ChatTrafficDetailDrawer({ user, month, api, dark, onClose }: {
   const { language } = useI18n();
   const zh = language === "zh";
   const [selectedDate, setSelectedDate] = useState<string>();
-  const { data, loading, error, refresh } = useTrafficResource<UserChatTrafficDetail>(api,
-    `/admin/api/chat-traffic/users/${user.id}?month=${month}`);
+  const watch = useMemo<AdminWatch>(() => ({
+    topic: "admin-traffic-user", trafficUser: { userId: user.id, month },
+  }), [user.id, month]);
+  const { data, loading, error, refresh } = useAdminResource<UserChatTrafficDetail>(api,
+    `/admin/api/chat-traffic/users/${user.id}?month=${month}`, watch);
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(new Date());
   const selected = data?.daily.find((day) => day.date === (selectedDate ?? today))
     ?? data?.daily[data.daily.length - 1];

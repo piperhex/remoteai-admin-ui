@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
+import { AdminUpdates } from "./adminUpdates";
 import { hasTranslation, type Translate } from "../i18n";
 import type { AuthTokens } from "../types";
 
@@ -115,5 +116,11 @@ export function useAuthenticatedApi(
     return response.blob();
   }, [authenticatedFetch]);
 
-  return { api, apiBlob, signOut };
+  const updates = useMemo(() => new AdminUpdates(refreshAuth), [auth?.user.id, refreshAuth]);
+  useLayoutEffect(() => {
+    updates.setToken(auth?.accessToken);
+    return () => updates.setToken(undefined);
+  }, [auth?.accessToken, updates]);
+
+  return { api, apiBlob, signOut, updates };
 }

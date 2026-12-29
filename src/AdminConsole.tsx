@@ -19,6 +19,7 @@ import { UserModal } from "./components/modals/UserModal";
 import { RoleModal } from "./components/modals/RoleModal";
 import { LoginView } from "./components/LoginView";
 import { useAuthenticatedApi } from "./hooks/useAuthenticatedApi";
+import { AdminUpdatesContext } from "./hooks/adminUpdates";
 import { ApprovalsPage } from "./pages/ApprovalsPage";
 import { AnnouncementPage } from "./pages/AnnouncementPage";
 import { BrowserAgentProfilesPage } from "./pages/BrowserAgentProfilesPage";
@@ -265,7 +266,7 @@ export function AdminConsole({ dark, onThemeChange }: AdminConsoleProps) {
     if (next) setActiveKey(firstAccessibleMenu(next.user));
   }, [updateSession]);
 
-  const { api, apiBlob, signOut } = useAuthenticatedApi(auth, updateSession, t);
+  const { api, apiBlob, signOut, updates } = useAuthenticatedApi(auth, updateSession, t);
 
   const loadProfile = useCallback(async () => {
     if (!auth?.accessToken) return;
@@ -1572,7 +1573,7 @@ export function AdminConsole({ dark, onThemeChange }: AdminConsoleProps) {
     );
   };
 
-  return (
+  return <AdminUpdatesContext.Provider key={auth.user.id} value={updates}>
     <AdminShell
       activeKey={activeKey}
       dark={dark}
@@ -1762,6 +1763,6 @@ export function AdminConsole({ dark, onThemeChange }: AdminConsoleProps) {
         onSaved={() => loadApprovals(1)}
       />
     </AdminShell>
-  );
+  </AdminUpdatesContext.Provider>;
 }
 import { ChatTrafficPage } from "./pages/ChatTrafficPage";

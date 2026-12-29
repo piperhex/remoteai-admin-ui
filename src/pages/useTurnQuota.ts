@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useAdminResource } from '../hooks/useAdminResource';
 
 export interface TurnQuotaStatus {
   totalQuota: number;
@@ -12,49 +13,44 @@ export interface TurnQuotaProps {
   canManage: boolean;
 }
 const path = '/admin/api/chat-settings/turn-relay';
-const pollInterval = 3000;
+const watch = { topic: 'admin-turn-quota' } as const;
 
 export function useTurnQuota(api: TurnQuotaProps['api']) {
-  const [status, setStatus] = useState<TurnQuotaStatus>();
-  const [error, setError] = useState<'loadFailed' | 'saveFailed' | 'retryFailed'>();
+  const { data, error: readError, refresh } = useAdminResource<TurnQuotaStatus>(api, path, watch);
+  const [saved, setSaved] = useState<TurnQuotaStatus>();
+  const [writeError, setWriteError] = useState<'saveFailed' | 'retryFailed'>();
   const [busy, setBusy] = useState(false);
-  const mounted = useRef(false);
-  const flight = useRef<Promise<void>>();
-  const mutating = useRef(false);
-  const load = useCallback(async () => {
-    if (mutating.current) return;
-    if (flight.current) return flight.current;
-    const request = async () => {
-      try {
-        const result = await api<TurnQuotaStatus>(path);
-        if (mounted.current) { setStatus(result); setError(undefined); }
-      } catch { if (mounted.current) setError('loadFailed'); }
-      finally { flight.current = undefined; }
-    };
-    flight.current = request();
-    return flight.current;
-  }, [api]);
+  const mutation = useRef<AbortController>();
+  useEffect(() => () => { mutation.current?.abort(); }, []);
+  // The policy write and the observed runtime status can arrive in either order.
+  const status = saved && (!data || saved.checkedAt >= data.checkedAt) ? saved : data;
+  const error = writeError ?? (readError ? 'loadFailed' as const : undefined);
   useEffect(() => {
-    mounted.current = true;
-    void load();
-    const timer = window.setInterval(() => { void load(); }, pollInterval);
-    return () => { mounted.current = false; window.clearInterval(timer); };
-  }, [load]);
+    if (data) setSaved(previous => previous && previous.checkedAt > data.checkedAt ? previous : undefined);
+    else if (readError) setSaved(undefined);
+  }, [data, readError]);
+  const load = () => { setWriteError(undefined); return refresh(); };
   const mutate = async (value?: number) => {
-    if (mutating.current) return false;
-    mutating.current = true;
+    if (mutation.current) return false;
+    const controller = new AbortController();
+    mutation.current = controller;
     setBusy(true);
-    // A save clicked during status polling must wait, never silently disappear.
-    await flight.current;
     try {
       const result = await api<TurnQuotaStatus>(value === undefined ? `${path}/retry` : path, {
-        method: value === undefined ? 'POST' : 'PATCH',
+        method: value === undefined ? 'POST' : 'PATCH', signal: controller.signal,
         ...(value === undefined ? {} : { body: JSON.stringify({ totalQuota: value }) }),
       });
-      if (mounted.current) { setStatus(result); setError(undefined); }
+      if (controller.signal.aborted) return false;
+      setSaved(result);
+      setWriteError(undefined);
       return true;
-    } catch { if (mounted.current) setError(value === undefined ? 'retryFailed' : 'saveFailed'); return false; }
-    finally { mutating.current = false; if (mounted.current) setBusy(false); }
+    } catch {
+      if (!controller.signal.aborted) setWriteError(value === undefined ? 'retryFailed' : 'saveFailed');
+      return false;
+    } finally {
+      mutation.current = undefined;
+      if (!controller.signal.aborted) setBusy(false);
+    }
   };
   return { status, error, busy, load, save: (value: number) => mutate(value), retry: () => mutate() };
 }
