@@ -406,7 +406,6 @@ export function AnnouncementPage({
   return (
     <>
       <h1 className="page-title">{t("announcement.title")}</h1>
-      <Typography.Paragraph type="secondary">{t("announcement.description")}</Typography.Paragraph>
       <div className="toolbar">
         <div className="toolbar-left">
           {announcement.updatedAt && (
@@ -415,7 +414,7 @@ export function AnnouncementPage({
             </Typography.Text>
           )}
         </div>
-        <div className="toolbar-right">
+        <div className="toolbar-right" style={{ marginInlineStart: "auto" }}>
           <Button
             loading={loading || clickOverviewLoading || clicksLoading}
             icon={<RefreshCw size={15} />}
@@ -436,12 +435,7 @@ export function AnnouncementPage({
                   {t("notification.description")}
                 </Typography.Paragraph>
                 <div className="toolbar">
-                  <div className="toolbar-left">
-                    <Typography.Text type="secondary">
-                      {t("notification.pollingHint")}
-                    </Typography.Text>
-                  </div>
-                  <div className="toolbar-right">
+                  <div className="toolbar-right" style={{ marginInlineStart: "auto" }}>
                     <Button
                       type="primary"
                       icon={<Plus size={15} />}
